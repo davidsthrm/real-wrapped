@@ -156,7 +156,7 @@ export function TrackDetail({ id }: { id: string }) {
           )}
         </div>
         <div className="mt-6 flex flex-wrap items-center gap-2.5">
-          {!id.startsWith("local-") && (
+          {!id.startsWith("local-") && !id.startsWith("sample") && (
             <a
               href={spotifyTrackUrl(id)}
               target="_blank"
