@@ -23,10 +23,13 @@ FONT = TTFont(HERE / "fonts/Geist-Regular.ttf")
 CMAP, GLYPHS, HMTX = FONT.getBestCmap(), FONT.getGlyphSet(), FONT["hmtx"]
 UPM = FONT["head"].unitsPerEm
 
-ACCENT = "#7B61FF"
+# Style guide section 3. Dark images have no background of their own, so they sit on
+# GitHub's dark page; in dark, sketch lines are ink and accent shapes are 20 % fills.
 THEMES = {
-    "light": {"paper": "#FAFAF7", "ink": "#1A1A1A", "quiet": "#8A8A85", "faint": "#E6E6E0"},
-    "dark": {"paper": "#111111", "ink": "#EDEDED", "quiet": "#6E6E6A", "faint": "#262626"},
+    "light": {"paper": "#FAFAF7", "ink": "#1A1A1A", "quiet": "#8A8A85", "faint": "#E6E6E0",
+              "accent": "#7B61FF", "dark": False},
+    "dark": {"paper": None, "ink": "#E6EDF3", "quiet": "#8B949E", "faint": "#30363D",
+             "accent": "#9D8BFF", "dark": True},
 }
 
 
@@ -52,11 +55,12 @@ def text(s: str, x: float, y: float, size: float, fill: str, anchor: str = "star
             + "".join(parts) + "</g>")
 
 
-def svg(w: int, h: int, body: list[str], paper: str, title: str) -> str:
+def svg(w: int, h: int, body: list[str], paper: str | None, title: str) -> str:
+    background = f'<rect width="{w}" height="{h}" fill="{paper}"/>' if paper else ""
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">'
             f"<title>{title}</title>"
             f"<!-- text: Geist outlines, (c) The Geist Project Authors, SIL Open Font License 1.1 -->"
-            f'<rect width="{w}" height="{h}" fill="{paper}"/>' + "".join(body) + "</svg>\n")
+            + background + "".join(body) + "</svg>\n")
 
 
 # ---------------------------------------------------------------- data
@@ -109,6 +113,9 @@ class Sketch:
 # ---------------------------------------------------------------- hero
 def hero(t: dict, stats: dict) -> str:
     W, H, L, R = 1280, 640, 96, 1184
+    ACCENT = t["accent"]
+    bar_style = (f'fill="{ACCENT}" fill-opacity="0.2" stroke="{ACCENT}" stroke-width="2"' if t["dark"]
+                 else f'fill="{ACCENT}"')
     body = [
         text("real wrapped", L, 104, 24, t["quiet"]),
         text("what did you really listen", L, 196, 62, t["ink"]),
@@ -138,7 +145,7 @@ def hero(t: dict, stats: dict) -> str:
     for m, v in enumerate(months):
         h = max(6, (bottom - top) * v / peak)
         body.append(f'<rect x="{x_of(m):.1f}" y="{bottom - h:.1f}" width="{bar:.1f}" height="{h:.1f}" rx="5" '
-                    f'fill="{ACCENT}"/>')
+                    f'{bar_style}/>')
         body.append(text("JFMAMJJASOND"[m], x_of(m) + bar / 2, 574, 18, t["quiet"], "middle"))
     body.append(text(f"sample history, {stats['year']}: hours of listening per month, read in the browser",
                      L, 612, 20, t["quiet"]))
@@ -149,7 +156,7 @@ def hero(t: dict, stats: dict) -> str:
 def flow(t: dict) -> str:
     W, H = 1280, 420
     s = Sketch(seed=7)
-    ink, quiet = t["ink"], t["quiet"]
+    ink, quiet, ACCENT = t["ink"], t["quiet"], t["accent"]
     body = []
 
     # the export, outside the browser
@@ -176,7 +183,9 @@ def flow(t: dict) -> str:
     body.append(text("once ran on a server", 790, 266, 17, quiet, "middle"))
 
     body.append(s.arrow(920, 225, 990, 225, ink))
-    body.append(s.box(1000, 170, 210, 110, ACCENT))
+    if t["dark"]:
+        body.append(f'<rect x="1000" y="170" width="210" height="110" fill="{ACCENT}" fill-opacity="0.2"/>')
+    body.append(s.box(1000, 170, 210, 110, ink if t["dark"] else ACCENT))
     body.append(text("dashboard", 1105, 212, 24, ACCENT, "middle"))
     body.append(text("and a review of", 1105, 244, 17, quiet, "middle"))
     body.append(text("every calendar year", 1105, 266, 17, quiet, "middle"))
@@ -190,7 +199,7 @@ def lab(t: dict) -> str:
     W, H = 1280, 520
     s = Sketch(seed=11)
     rng = random.Random(5)
-    ink, quiet, faint = t["ink"], t["quiet"], t["faint"]
+    ink, quiet, faint, ACCENT = t["ink"], t["quiet"], t["faint"], t["accent"]
     body = [text("next: the lab", 40, 64, 26, ink),
             text("not built yet, this is the plan", 40, 96, 18, quiet)]
 
@@ -209,7 +218,7 @@ def lab(t: dict) -> str:
     body.append(s.arrow(600, 260, 680, 260, ink))
 
     # the latent space, drawn as a map
-    body.append(s.box(690, 40, 550, 440, ACCENT, dash="10 9"))
+    body.append(s.box(690, 40, 550, 440, ink if t["dark"] else ACCENT, dash="10 9"))
     clusters = [(800, 150, "calm"), (1110, 140, "danceable"), (830, 380, "acoustic"), (1100, 390, "loud, fast")]
     mine = []
     for cx, cy, label in clusters:
