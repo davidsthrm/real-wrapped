@@ -2,6 +2,8 @@
 
 ## run it
 
+No API keys or accounts: the site is static and everything runs in the browser.
+
 ```bash
 npm install
 npm run dev        # http://localhost:3000
@@ -25,7 +27,7 @@ Detail pages are `/track?id=`, `/artist?name=`, `/album?id=`, so every page can 
 ## not in this version
 
 - covers, artist images, genres, release years: they came from the Spotify Web API, which a static site without a server can't use (development mode is limited to the app owner plus five users). `track_metadata` and the image and genre columns stay empty; the UI hides what depends on them.
-- the lab (audio map): comes back with an open reference catalog built from AcousticBrainz (CC0) data.
+- the lab (audio map): the README shows it from the private version; the public one is next, with an open reference catalog built from AcousticBrainz (CC0) data.
 
 ## deploy
 

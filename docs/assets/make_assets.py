@@ -1,5 +1,4 @@
-"""README visuals in light and dark: the hero and two hand-drawn sketches, how the data
-flows and the lab that comes next.
+"""README visuals in light and dark: the hero and a hand-drawn sketch of how the data flows.
 
 The hero's bars are the sample history's listening hours per month of one year, from
 `npx tsx docs/assets/sample-stats.ts`, so run it from a checkout with `npm install` done.
@@ -194,70 +193,12 @@ def flow(t: dict) -> str:
     return svg(W, H, body, t["paper"], "how real wrapped reads your history")
 
 
-# ---------------------------------------------------------------- hand-drawn: the lab, next
-def lab(t: dict) -> str:
-    W, H = 1280, 520
-    s = Sketch(seed=11)
-    rng = random.Random(5)
-    ink, quiet, faint, ACCENT = t["ink"], t["quiet"], t["faint"], t["accent"]
-    body = [text("next: the lab", 40, 64, 26, ink),
-            text("not built yet, this is the plan", 40, 96, 18, quiet)]
-
-    # the open catalog
-    body.append(s.box(40, 190, 250, 140, ink))
-    body.append(text("AcousticBrainz", 165, 236, 24, ink, "middle"))
-    body.append(text("open catalog (CC0)", 165, 268, 17, quiet, "middle"))
-    body.append(text("tempo, key, timbre, mood", 165, 296, 17, quiet, "middle"))
-    body.append(s.arrow(300, 260, 380, 260, ink))
-
-    # one vector per song
-    body.append(s.box(390, 190, 200, 140, ink))
-    body.append(text("one vector", 490, 236, 24, ink, "middle"))
-    body.append(text("per song, from", 490, 268, 17, quiet, "middle"))
-    body.append(text("how it sounds", 490, 290, 17, quiet, "middle"))
-    body.append(s.arrow(600, 260, 680, 260, ink))
-
-    # the latent space, drawn as a map
-    body.append(s.box(690, 40, 550, 440, ink if t["dark"] else ACCENT, dash="10 9"))
-    clusters = [(800, 150, "calm"), (1110, 140, "danceable"), (830, 380, "acoustic"), (1100, 390, "loud, fast")]
-    mine = []
-    for cx, cy, label in clusters:
-        for _ in range(26):
-            x, y = cx + rng.gauss(0, 32), cy + rng.gauss(0, 22)
-            if not (705 < x < 1225 and 55 < y < 465):
-                continue
-            yours = rng.random() < 0.35
-            r = 5 if yours else 4
-            body.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{ink if yours else faint}"'
-                        + ("" if yours else f' stroke="{quiet}" stroke-width="1"') + "/>")
-            if yours:
-                mine.append((x, y))
-        body.append(text(label, cx, cy - 74, 17, quiet, "middle"))
-    # one song in the danceable cluster and its nearest neighbours
-    sx, sy = 1110, 140
-    near = sorted(mine, key=lambda p: math.hypot(p[0] - sx, p[1] - sy))[:4]
-    for x, y in near:
-        body.append(s.line(sx, sy, x, y, ACCENT, width=1.6, rough=0.5))
-    body.append(f'<circle cx="{sx}" cy="{sy}" r="9" fill="{ACCENT}"/>')
-    body.append(s.line(1090, 170, 1010, 236, ACCENT, width=1.6, rough=1))
-    body.append(text("a song you play a lot,", 1000, 258, 17, ACCENT, "end"))
-    body.append(text("its neighbours sound alike", 1000, 280, 17, ACCENT, "end"))
-
-    # legend
-    body.append(f'<circle cx="52" cy="420" r="5" fill="{ink}"/>')
-    body.append(text("songs in your history", 66, 426, 17, quiet))
-    body.append(f'<circle cx="52" cy="450" r="4" fill="{faint}" stroke="{quiet}" stroke-width="1"/>')
-    body.append(text("songs you have not heard", 66, 456, 17, quiet))
-    return svg(W, H, body, t["paper"], "next: the lab, songs as points in a latent space")
-
-
 def main():
     stats = sample_stats()
     for name, t in THEMES.items():
         (HERE / f"hero-{name}.svg").write_text(hero(t, stats))
         (HERE / f"how-{name}.svg").write_text(flow(t))
-        (HERE / f"lab-{name}.svg").write_text(lab(t))
-    print("wrote hero, how and lab, light and dark", stats["streams"], "streams")
+    print("wrote hero and how, light and dark", stats["streams"], "streams")
 
 
 if __name__ == "__main__":

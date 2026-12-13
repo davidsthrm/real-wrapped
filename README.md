@@ -18,12 +18,11 @@ Spotify Wrapped comes out in early December, so the last weeks of the year never
 
 Everything happens in your browser. The zip is unpacked and queried there with DuckDB-WASM, IP addresses and other personal fields are dropped while reading, and nothing is uploaded. No export yet? It can take Spotify weeks to send one, so there is a sample history to try, with well-known songs as placeholders and made-up plays.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/lab-dark.svg">
-  <img src="docs/assets/lab-light.svg" alt="The plan for the lab: AcousticBrainz audio features become one vector per song, and songs that sound alike end up close together on a map." width="100%">
-</picture>
+<img src="docs/assets/lab-demo.gif" alt="The lab in my own version: a map of every song I have played, colored by genre. One song is picked, lines run to the songs that sound most like it, and hovering shows their covers." width="100%">
 
-Next is the lab, not built yet: every song as a point in a latent space made from how it sounds, so songs that sound alike sit close together. The sound data will come from the open AcousticBrainz catalog.
+The lab so far exists only in my own version, shown here with my history: every song is a point placed by how it sounds, and each song lists the ones that sound closest to it. The public lab is next and will use the open AcousticBrainz catalog. Until then the public version has the dashboard, the year review and the sample history, without covers.
+
+<img src="docs/assets/lab-covers.png" alt="One song's panel in my own version: the sound tags the model hears in it and the eight songs from my library that sound most like it, with covers and play counts." width="100%">
 
 A real 7 MB export of about 110,000 streams is read in under half a second, and what gets stored holds eight fields per stream and no IP address.
 
