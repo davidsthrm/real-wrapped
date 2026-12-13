@@ -18,17 +18,17 @@ interface Memory {
 }
 
 const MONTHS = [
-  "Januar", "Februar", "März", "April", "Mai", "Juni",
-  "Juli", "August", "September", "Oktober", "November", "Dezember",
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
 ];
 
 export function Hero() {
   const data = useOverview();
-  // undefined: lädt noch
+  // undefined: still loading
   const [memory, setMemory] = useState<Memory | null | undefined>();
   const [late, setLate] = useState(false);
 
-  // Was lief heute vor einem Jahr (oder früher)? Wechselt täglich.
+  // What played on this day a year ago (or earlier)? Changes daily.
   useEffect(() => {
     apiFetch("/api/stats/on-this-day")
       .then((r) => r.json())
@@ -39,8 +39,8 @@ export function Hero() {
       .catch(() => setMemory(null));
   }, []);
 
-  // Die Karte erscheint in einem Stück, sobald Zahlen und Erinnerung da sind,
-  // statt Zeile für Zeile. Bleibt eine Antwort aus, zeigt sie sich trotzdem
+  // The card appears in one piece once numbers and memory are in, not line
+  // by line. If an answer never comes, it shows anyway
   useEffect(() => {
     const t = window.setTimeout(() => setLate(true), 1500);
     return () => window.clearTimeout(t);
@@ -54,7 +54,7 @@ export function Hero() {
 
   return (
     <div className="glass-card relative overflow-hidden">
-      {/* Die meistgehörten Alben laufen als Wand aus Covern durch — jedes führt zum Album */}
+      {/* Your most played albums drift by as a wall of covers, each one links to its album */}
       {ready && data && data.top_albums.length > 0 && <CoverColumns albums={data.top_albums} />}
 
       <div className="relative px-7 pt-10 pb-7 md:px-12 md:py-14 md:max-w-[58%]">
@@ -63,7 +63,7 @@ export function Hero() {
           animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
           transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
         >
-          {/* Der Schriftzug ist ein Zeichen, kein Text: auf dem Handy füllt er die Kartenbreite, ohne den Rand zu sprengen */}
+          {/* The wordmark is a logo, not text: on phones it fills the card width without breaking the edge */}
           <h1 className="text-[min(11.5vw,3rem)] md:text-3xl lg:text-4xl leading-[0.95]">
             <Wordmark />
           </h1>
@@ -71,14 +71,14 @@ export function Hero() {
             {data && (
               <>
                 <span className="text-white font-semibold">
-                  {formatNumber(Math.round(data.total_hours))} Stunden
+                  {formatNumber(Math.round(data.total_hours))} hours
                 </span>{" "}
-                Musik seit {since}, jedes Jahr bis zum 31. Dezember.
+                of music since {since}.
               </>
             )}
           </p>
 
-          {/* Solange die Erinnerung lädt, hält ein Platzhalter ihre Höhe frei: Die Karte wächst nicht nach */}
+          {/* While the memory loads, a placeholder holds its height so the card doesn't grow later */}
           {memory === undefined && <div className="mt-6 md:mt-8 h-14" aria-hidden />}
           {memory && (
             <div className="mt-6 md:mt-8">
@@ -95,10 +95,10 @@ export function Hero() {
                 )}
                 <span className="min-w-0">
                   <span className="block text-sm text-night-light">
-                    Heute vor {yearsAgo === 1 ? "einem Jahr" : `${yearsAgo} Jahren`} lief
+                    {yearsAgo === 1 ? "One year" : `${yearsAgo} years`} ago today you played
                   </span>
                   <span className="block text-base font-medium truncate">
-                    {memory.track_name} · {memory.artist_name}
+                    {memory.track_name} by {memory.artist_name}
                   </span>
                 </span>
               </Link>
@@ -106,7 +106,7 @@ export function Hero() {
           )}
         </motion.div>
 
-        {/* Handy: die Cover laufen als letzte Reihe der Karte durch */}
+        {/* Phone: the covers drift by as the card's last row */}
         {ready && data ? (
           data.top_albums.length > 0 && <CoverRow albums={data.top_albums} />
         ) : (
@@ -117,7 +117,7 @@ export function Hero() {
   );
 }
 
-// ─── Cover-Wand ───────────────────────────────────────────────
+// ─── Cover wall ───────────────────────────────────────────────
 
 interface Album {
   album_id: string;
@@ -131,13 +131,13 @@ const drift = (albums: Album[]): DriftItem[] =>
     key: a.album_id,
     href: `/album?id=${encodeURIComponent(a.album_id)}`,
     image: a.image_url,
-    label: `${a.name} · ${a.artist}`,
+    label: `${a.name} by ${a.artist}`,
   }));
 
 /**
- * Ab Tablet: Spalten, abwechselnd nach oben und unten. Hover hält alles an.
- * Unter 1280 px sind es zwei Spalten, damit die Wand neben dem Text Platz hat
- * statt über ihm zu liegen; darüber vier.
+ * Tablet and up: columns, alternating up and down. Hover pauses everything.
+ * Below 1280 px there are two columns so the wall fits beside the text
+ * instead of covering it; above that, four.
  */
 function CoverColumns({ albums }: { albums: Album[] }) {
   const items = drift(albums);
@@ -148,7 +148,7 @@ function CoverColumns({ albums }: { albums: Album[] }) {
         axis="y"
         lanes={2}
         pace={16}
-        label="Deine meistgehörten Alben"
+        label="Your most played albums"
         className="absolute inset-y-0 right-6 w-[17rem] hidden md:flex xl:hidden"
       />
       <CoverDrift
@@ -156,21 +156,21 @@ function CoverColumns({ albums }: { albums: Album[] }) {
         axis="y"
         lanes={4}
         pace={16}
-        label="Deine meistgehörten Alben"
+        label="Your most played albums"
         className="absolute inset-y-0 right-6 w-[34rem] hidden xl:flex"
       />
     </>
   );
 }
 
-/** Auf dem Handy: eine Reihe, die seitlich durchläuft. */
+/** On phones: one row that drifts sideways. */
 function CoverRow({ albums }: { albums: Album[] }) {
   return (
     <CoverDrift
       items={drift(albums)}
       axis="x"
       lanes={1}
-      label="Deine meistgehörten Alben"
+      label="Your most played albums"
       className="md:hidden -mx-7 mt-7"
       coverClassName="w-[6.5rem]"
     />

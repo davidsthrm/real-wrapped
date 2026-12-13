@@ -6,8 +6,8 @@ import { usePathname } from "next/navigation";
 export function PageTransition({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
-  // Nur Deckkraft und Versatz: ein dauerhafter `filter` würde fixierte
-  // Kind-Elemente (Toasts) an diesen Container statt ans Fenster binden.
+  // Only opacity and offset: a lasting `filter` would tie fixed children
+  // (toasts) to this container instead of the window.
   return (
     <motion.div
       key={pathname}

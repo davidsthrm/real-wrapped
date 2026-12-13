@@ -15,7 +15,7 @@ export async function GET() {
     FROM streams WHERE ms_played >= 30000
   `);
   const diversityRatio = Math.min(100, Math.round((diversity.unique_tracks / diversity.total_plays) * 200));
-  const playsPerSong = (diversity.total_plays / Math.max(1, diversity.unique_tracks)).toLocaleString("de-DE", {
+  const playsPerSong = (diversity.total_plays / Math.max(1, diversity.unique_tracks)).toLocaleString("en-US", {
     maximumFractionDigits: 1,
   });
 
@@ -48,7 +48,7 @@ export async function GET() {
     FROM streams WHERE ms_played >= 30000
   `);
 
-  // Wochenend-Hörer: % Plays Sa+So
+  // Weekend listener: % of plays on Sat and Sun
   const [weekend] = await query<{ ratio: number }>(`
     SELECT ROUND(100.0 *
       COUNT(*) FILTER (WHERE EXTRACT(DOW FROM ts) IN (0, 6))
@@ -58,63 +58,63 @@ export async function GET() {
 
   const traits: Trait[] = [
     {
-      axis: "Vielfalt",
+      axis: "Variety",
       value: diversityRatio,
-      left: "Wiederholer",
-      right: "Entdecker",
-      description: `Jeder Song lief im Schnitt ${playsPerSong}-mal.`,
+      left: "Repeater",
+      right: "Explorer",
+      description: `On average, every song played ${playsPerSong} times.`,
     },
     {
-      axis: "Tageszeit",
+      axis: "Time of day",
       value: night.ratio,
-      left: "Tagmensch",
-      right: "Nachteule",
-      description: `${night.ratio} % deiner Streams laufen zwischen 22 und 5 Uhr.`,
+      left: "Day person",
+      right: "Night owl",
+      description: `${night.ratio}% of your streams play between 10 PM and 5 AM.`,
     },
     {
-      axis: "Geduld",
+      axis: "Patience",
       value: 100 - skip.rate,
       left: "Skipper",
-      right: "Geduldig",
-      description: `${skip.rate} % der gestarteten Songs brichst du nach unter 30 Sekunden ab.`,
+      right: "Patient",
+      description: `You stop ${skip.rate}% of the songs you start within 30 seconds.`,
     },
     {
-      axis: "Kontrolle",
+      axis: "Control",
       value: 100 - shuffle.rate,
-      left: "Zufallsfan",
-      right: "Kurator",
-      description: `${shuffle.rate} % deiner Streams laufen im Shuffle.`,
+      left: "Shuffle fan",
+      right: "Curator",
+      description: `${shuffle.rate}% of your streams play on shuffle.`,
     },
     {
-      axis: "Loyalität",
+      axis: "Loyalty",
       value: loyalty.ratio,
-      left: "Vielseitig",
+      left: "Wide-ranging",
       right: "Loyal",
-      description: `Deine zehn meistgehörten Artists machen ${loyalty.ratio} % deiner Streams aus.`,
+      description: `Your ten most played artists make up ${loyalty.ratio}% of your streams.`,
     },
     {
-      axis: "Wochenrhythmus",
+      axis: "Weekly rhythm",
       value: weekend.ratio,
-      left: "Werktagshörer",
-      right: "Wochenend-Fan",
-      description: `${weekend.ratio} % deiner Streams fallen auf Samstag und Sonntag.`,
+      left: "Weekday listener",
+      right: "Weekend fan",
+      description: `${weekend.ratio}% of your streams fall on Saturday and Sunday.`,
     },
   ];
 
-  let personality = "Allrounder";
+  let personality = "All-rounder";
 
   if (diversityRatio > 60 && night.ratio > 25) {
-    personality = "Nachtschwärmer";
+    personality = "Night explorer";
   } else if (loyalty.ratio > 65) {
-    personality = "Treue Seele";
+    personality = "Loyal soul";
   } else if (skip.rate > 50 && shuffle.rate > 65) {
-    personality = "Mood-Hunter";
+    personality = "Mood hunter";
   } else if (diversityRatio > 60) {
-    personality = "Sammler";
+    personality = "Collector";
   } else if (night.ratio > 30) {
-    personality = "Nachteule";
+    personality = "Night owl";
   } else if (shuffle.rate < 30 && skip.rate < 30) {
-    personality = "Fokus-Hörer";
+    personality = "Focused listener";
   }
 
   return NextResponse.json({ personality, traits });

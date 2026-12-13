@@ -11,13 +11,13 @@ export interface NavItem {
 }
 
 /**
- * Zwei Bereiche: Der Rückblick beschreibt, was du gehört hast. Das Labor
- * rechnet damit weiter (Karte, Empfehlungen, Playlists). Oben schaltet ein
- * Umschalter zwischen beiden, daneben (auf dem Handy unten) stehen die Seiten
- * des aktuellen Bereichs: nie mehr als fünf.
+ * Areas group the pages. This version has one, the review of what you
+ * played, so the area switch at the top stays hidden. The pages of the
+ * current area sit in the toolbar (at the bottom on phones): never more
+ * than five.
  */
 export const NAV: NavItem[] = [
-  { href: "/", label: "Übersicht", icon: House, area: "rueckblick", match: (p) => p === "/" },
+  { href: "/", label: "Overview", icon: House, area: "rueckblick", match: (p) => p === "/" },
   {
     href: "/stats/artists",
     label: "Artists",
@@ -34,7 +34,7 @@ export const NAV: NavItem[] = [
   },
   {
     href: "/stats/albums",
-    label: "Alben",
+    label: "Albums",
     icon: Disc3,
     area: "rueckblick",
     match: (p) => p.startsWith("/stats/albums") || p === "/album",
@@ -49,10 +49,10 @@ export const NAV: NavItem[] = [
 ];
 
 export const AREAS: { key: AreaKey; label: string; href: string }[] = [
-  { key: "rueckblick", label: "Rückblick", href: "/" },
+  { key: "rueckblick", label: "Review", href: "/" },
 ];
 
-/** Zu welchem Bereich eine Seite gehört; alles Unbekannte zählt zum Rückblick */
+/** Which area a page belongs to; anything unknown counts as the review */
 export function areaOf(pathname: string): AreaKey {
   return NAV.find((item) => item.match(pathname))?.area ?? "rueckblick";
 }

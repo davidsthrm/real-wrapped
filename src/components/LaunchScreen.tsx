@@ -4,16 +4,15 @@ import { useEffect, useState } from "react";
 import { Wordmark } from "./Logo";
 
 /**
- * Startbildschirm der installierten App (Homescreen). Er steht schon im
- * ersten HTML, deckt also die Zeit ab, bis JavaScript geladen ist und die
- * Seite sichtbar wird. Im normalen Browser-Tab bleibt er aus (siehe CSS:
- * display-mode: standalone). Fällt JavaScript aus, blendet CSS ihn nach
- * ein paar Sekunden trotzdem aus.
+ * Launch screen of the installed app (home screen). It is part of the first
+ * HTML, so it covers the time until JavaScript has loaded and the page shows.
+ * In a normal browser tab it stays off (see CSS: display-mode: standalone).
+ * If JavaScript fails, CSS still fades it out after a few seconds.
  */
 export function LaunchScreen() {
   const [done, setDone] = useState(false);
   useEffect(() => {
-    // Ein Frame Luft, damit die Seite darunter schon gezeichnet ist
+    // A moment of slack so the page below is already painted
     const t = window.setTimeout(() => setDone(true), 350);
     return () => window.clearTimeout(t);
   }, []);

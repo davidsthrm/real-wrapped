@@ -8,7 +8,7 @@ import { WrappedModal } from "./WrappedModal";
 export function WrappedTrigger({ years }: { years: number[] }) {
   const [openYear, setOpenYear] = useState<number | null>(null);
 
-  // Platz freihalten, bis die Jahre geladen sind
+  // Hold the space until the years have loaded
   if (years.length === 0) return <div className="h-[168px] glass-card animate-pulse" />;
   const [latest, ...older] = years;
 
@@ -17,9 +17,9 @@ export function WrappedTrigger({ years }: { years: number[] }) {
       <div className="glass-card relative overflow-hidden">
         <div className="relative p-6 md:p-8 flex flex-col md:flex-row md:items-center gap-6">
           <div className="flex-1 min-w-0">
-            <h2 className="text-2xl font-bold tracking-tight">Dein Jahr in Musik</h2>
+            <h2 className="text-2xl font-bold tracking-tight">Your year in music</h2>
             <button type="button" onClick={() => setOpenYear(latest)} className="btn-primary mt-5">
-              {latest} ansehen
+              See {latest}
               <ArrowUpRight className="w-4 h-4" strokeWidth={2.6} />
             </button>
           </div>

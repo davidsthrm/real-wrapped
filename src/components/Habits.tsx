@@ -44,39 +44,38 @@ function load<T>(url: string, set: (d: T) => void, fallback: T) {
 }
 
 /**
- * Die Fun Facts kommen als fertige Sätze (headline + text). Hier zählen nur die,
- * die nicht schon in den Kennzahlen oben stehen: Gesamtdauer und meistgehörter
- * Song fallen weg. Erkannt werden sie an ihrer Überschrift.
+ * Fun facts arrive as finished sentences (headline + text). Only the ones not
+ * already shown in the stats above count here: total time and most played
+ * song are dropped. They are recognized by their wording.
  */
 function fromFacts(facts: FunFact[]): Item[] {
   const items: Item[] = [];
-  const month = facts.find((f) => f.text.startsWith("Dein stärkster Monat"));
+  const month = facts.find((f) => f.text.startsWith("Your biggest month"));
   if (month) {
     items.push({
-      label: "Rekordmonat",
+      label: "Record month",
       value: month.headline,
-      detail: month.text.replace(/^Dein stärkster Monat:\s*/, "").replace(/\.$/, ""),
+      detail: month.text.replace(/^Your biggest month:\s*/, "").replace(/\.$/, ""),
     });
   }
-  const streak = facts.find((f) => f.headline.endsWith("am Stück"));
+  const streak = facts.find((f) => f.headline.endsWith("in a row"));
   if (streak) {
     items.push({
-      label: "Dauerschleife",
+      label: "On repeat",
       value: streak.headline,
-      detail: streak.text.replace(/\s*lief so oft direkt hintereinander\.$/, ""),
+      detail: streak.text.replace(/\s*played this many times back to back\.$/, ""),
     });
   }
-  const once = facts.find((f) => /^[\d.]+ Songs$/.test(f.headline));
-  if (once) items.push({ label: "Nur einmal gehört", value: once.headline, detail: "und danach nie wieder" });
-  const late = facts.find((f) => f.headline.endsWith("Uhr"));
-  if (late) items.push({ label: "Spätester Stream", value: late.headline });
+  const once = facts.find((f) => /^[\d,]+ songs$/.test(f.headline));
+  if (once) items.push({ label: "Played just once", value: once.headline, detail: "and never again" });
+  const late = facts.find((f) => /^\d{2}:\d{2}$/.test(f.headline));
+  if (late) items.push({ label: "Latest stream", value: late.headline });
   return items;
 }
 
 /**
- * Wie du hörst, in einem Abschnitt: die Hör-Persönlichkeit mit ihren fünf Achsen,
- * darunter Rekorde und Eigenheiten. Ersetzt die früheren Karten „Persönlichkeit“,
- * „Gewohnheiten“ und „Fun Facts“, ohne Zahlen zu wiederholen, die schon oben stehen.
+ * How you listen, in one section: the listening personality with its five axes,
+ * then records and quirks. Repeats no numbers already shown above.
  */
 export function Habits() {
   const [personality, setPersonality] = useState<PersonalityData | null | undefined>();
@@ -96,30 +95,30 @@ export function Habits() {
   const items: Item[] = [];
   if (insights?.topHour) {
     items.push({
-      label: "Stärkste Stunde",
-      value: `${insights.topHour.hour}:00 Uhr`,
-      detail: `${formatNumber(insights.topHour.plays)} Streams in dieser Stunde`,
+      label: "Peak hour",
+      value: `${insights.topHour.hour}:00`,
+      detail: `${formatNumber(insights.topHour.plays)} streams in that hour`,
     });
   }
   if (insights?.busiestDay) {
     items.push({
-      label: "Stärkster Tag",
+      label: "Biggest day",
       value: formatDate(insights.busiestDay.day),
-      detail: `${formatNumber(insights.busiestDay.plays)} Streams · ${Math.round(insights.busiestDay.minutes / 60)} h`,
+      detail: `${formatNumber(insights.busiestDay.plays)} streams, ${Math.round(insights.busiestDay.minutes / 60)} h`,
     });
   }
   if (insights?.longestTrack) {
     items.push({
-      label: "Am geduldigsten bei",
+      label: "Most patient with",
       value: insights.longestTrack.track_name,
-      detail: `${insights.longestTrack.artist_name} · Ø ${insights.longestTrack.avg_min.toLocaleString("de-DE")} min pro Stream`,
+      detail: `${insights.longestTrack.artist_name}, avg. ${insights.longestTrack.avg_min.toLocaleString("en-US")} min per stream`,
     });
   }
   if (insights?.mostSkipped) {
     items.push({
-      label: "Fast immer geskippt",
+      label: "Almost always skipped",
       value: insights.mostSkipped.track_name,
-      detail: `${insights.mostSkipped.artist_name} · ${formatPercent(insights.mostSkipped.skip_rate, 0)} Skip-Rate`,
+      detail: `${insights.mostSkipped.artist_name}, ${formatPercent(insights.mostSkipped.skip_rate, 0)} skip rate`,
     });
   }
   items.push(...fromFacts(facts));
@@ -128,12 +127,12 @@ export function Habits() {
 
   return (
     <section className="glass-card p-6 md:p-8">
-      <SectionTitle>So hörst du</SectionTitle>
+      <SectionTitle>How you listen</SectionTitle>
 
       {personality && (
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] gap-x-12 gap-y-6">
           <div>
-            <p className="text-sm text-night-light">Deine Hör-Persönlichkeit</p>
+            <p className="text-sm text-night-light">Your listening personality</p>
             <p className="text-2xl font-bold tracking-[-0.03em] mt-1">{personality.personality}</p>
           </div>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
@@ -146,7 +145,7 @@ export function Habits() {
                 <div
                   className="meter mt-2"
                   role="img"
-                  aria-label={`${t.axis}: ${t.value} % zwischen ${t.left} und ${t.right}`}
+                  aria-label={`${t.axis}: ${t.value}% between ${t.left} and ${t.right}`}
                 >
                   <div style={{ width: `${t.value}%` }} />
                 </div>

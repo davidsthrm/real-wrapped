@@ -5,7 +5,7 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-/** decodeURIComponent, das bei Namen mit einem echten "%" nicht wirft. */
+/** decodeURIComponent that doesn't throw on names with a literal "%". */
 export function safeDecode(value: string): string {
   try {
     return decodeURIComponent(value);
@@ -15,16 +15,16 @@ export function safeDecode(value: string): string {
 }
 
 export function formatNumber(n: number): string {
-  return new Intl.NumberFormat("de-DE").format(n);
+  return new Intl.NumberFormat("en-US").format(n);
 }
 
-/** 60.8 → "60,8 %"; mit `fixed` immer gleich viele Nachkommastellen (für Spalten) */
+/** 60.8 → "60.8%"; with `fixed` always the same number of decimals (for columns) */
 export function formatPercent(n: number, digits = 1, fixed = false): string {
-  const number = new Intl.NumberFormat("de-DE", {
+  const number = new Intl.NumberFormat("en-US", {
     maximumFractionDigits: digits,
     minimumFractionDigits: fixed ? digits : 0,
   }).format(n);
-  return `${number} %`;
+  return `${number}%`;
 }
 
 const ACRONYMS = new Set(["edm", "dj", "uk", "us", "nyc", "idm", "r&b", "rnb", "lo-fi"]);
@@ -45,15 +45,20 @@ export function formatHours(h: number): string {
 }
 
 /**
- * Datum aus Timestamp-String in deutsches Format konvertieren.
- * Akzeptiert: "2024-04-21", "2024-04-21T...", "2024-04-21 16:30:00".
- * Liefert: "21.04.2024".
+ * Formats the date of a timestamp string in US English.
+ * Accepts: "2024-04-21", "2024-04-21T...", "2024-04-21 16:30:00".
+ * Returns: "Apr 21, 2024".
  */
 export function formatDate(input: string): string {
-  // Erste 10 Zeichen sind immer YYYY-MM-DD
+  // The first 10 characters are always YYYY-MM-DD
   const datePart = input.slice(0, 10);
-  const [y, m, d] = datePart.split("-");
-  return `${d}.${m}.${y}`;
+  const [y, m, d] = datePart.split("-").map(Number);
+  return new Intl.DateTimeFormat("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(y, m - 1, d)));
 }
 
 
@@ -69,8 +74,8 @@ export function formatDuration(minutes: number): string {
 }
 
 /**
- * Jahr aus einem Query-Parameter. "all" oder nichts → null (alle Jahre),
- * eine vierstellige Zahl → das Jahr, alles andere → "invalid".
+ * Year from a query parameter. "all" or nothing → null (all years),
+ * a four-digit number → that year, anything else → "invalid".
  */
 export function yearParam(raw: string | null): number | null | "invalid" {
   if (!raw || raw === "all") return null;

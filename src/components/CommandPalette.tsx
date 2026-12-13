@@ -12,9 +12,9 @@ import type { LucideIcon } from "lucide-react";
 import { loadExplore, type ExploreData } from "@/lib/explore";
 import { filterQuery, replaceFilters } from "@/lib/filters";
 import { formatNumber } from "@/lib/utils";
-import { Artwork, Toast } from "./ui";
+import { Artwork } from "./ui";
 
-// ─── Öffnen/Schließen von überall ─────────────────────────────
+// ─── Open/close from anywhere ─────────────────────────────────
 
 let isOpen = false;
 const listeners = new Set<() => void>();
@@ -36,7 +36,7 @@ function useOpen() {
   );
 }
 
-// ─── Einträge ─────────────────────────────────────────────────
+// ─── Entries ──────────────────────────────────────────────────
 
 interface Item {
   key: string;
@@ -46,9 +46,8 @@ interface Item {
   href: string;
   image?: string | null;
   icon: LucideIcon;
-  /** Vor dem Navigieren ausführen (z. B. Filter setzen) */
+  /** Runs before navigating (e.g. sets filters) */
   before?: () => void;
-  /** Track-URI, wenn der Eintrag abspielbar ist */
 }
 
 interface Section {
@@ -57,28 +56,28 @@ interface Section {
 }
 
 const PAGES: Item[] = [
-  { key: "p-home", title: "Übersicht", href: "/", icon: LayoutGrid },
+  { key: "p-home", title: "Overview", href: "/", icon: LayoutGrid },
   { key: "p-artists", title: "Artists", href: "/stats/artists", icon: Mic2 },
   { key: "p-tracks", title: "Songs", href: "/stats/tracks", icon: Music2 },
-  { key: "p-albums", title: "Alben", href: "/stats/albums", icon: Disc3 },
+  { key: "p-albums", title: "Albums", href: "/stats/albums", icon: Disc3 },
   { key: "p-timeline", title: "Timeline", href: "/stats/timeline", icon: CalendarRange },
-  { key: "p-hours", title: "Hörzeit", href: "/stats/hours", icon: Timer },
+  { key: "p-hours", title: "Listening time", href: "/stats/hours", icon: Timer },
   { key: "p-skips", title: "Skips", href: "/stats/skips", icon: SkipForward },
   { key: "p-shuffle", title: "Shuffle", href: "/stats/shuffle", icon: Shuffle },
 ];
 
 const SHORTCUTS: Item[] = [
-  { label: "Was nachts läuft", filters: { time: "3" } },
+  { label: "What you play at night", filters: { time: "3" } },
 ].map((s, i) => ({
   key: `s-${i}`,
   title: s.label,
-  subtitle: "Top-Songs",
+  subtitle: "Top songs",
   href: `/stats/tracks${filterQuery(s.filters)}`,
   icon: SlidersHorizontal,
   before: () => replaceFilters(s.filters),
 }));
 
-/** Kleinschreibung ohne Akzente, damit "moe" auch "moé" findet. */
+/** Lowercase without accents, so "moe" also finds "moé". */
 const fold = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
@@ -114,7 +113,7 @@ function buildLibrary(data: ExploreData): Library {
   };
 }
 
-/** Indizes der besten Treffer: Namensanfang zuerst, sonst nach Beliebtheit (= Reihenfolge). */
+/** Indexes of the best matches: name prefix first, then by popularity (= order). */
 function match(texts: string[], tokens: string[], limit: number): number[] {
   const starts: number[] = [];
   const rest: number[] = [];
@@ -138,7 +137,7 @@ function searchLibrary(lib: Library, query: string): Section[] {
     key: `a-${i}`,
     title: data.artists[i][0],
     subtitle: "Artist",
-    meta: `${formatNumber(lib.artistPlays[i])} Streams`,
+    meta: `${formatNumber(lib.artistPlays[i])} streams`,
     href: `/artist?name=${encodeURIComponent(data.artists[i][0])}`,
     image: img(data.artists[i][1]),
     icon: User,
@@ -149,7 +148,7 @@ function searchLibrary(lib: Library, query: string): Section[] {
       key: `t-${i}`,
       title: name,
       subtitle: artist >= 0 ? data.artists[artist][0] : "Song",
-      meta: `${formatNumber(lib.trackPlays[i])} Streams`,
+      meta: `${formatNumber(lib.trackPlays[i])} streams`,
       href: `/track?id=${encodeURIComponent(id)}`,
       image: album >= 0 ? img(data.albums[album][3]) : null,
       icon: Music,
@@ -159,7 +158,7 @@ function searchLibrary(lib: Library, query: string): Section[] {
     key: `al-${i}`,
     title: data.albums[i][1],
     subtitle: data.albums[i][2] || "Album",
-    meta: `${formatNumber(lib.albumPlays[i])} Streams`,
+    meta: `${formatNumber(lib.albumPlays[i])} streams`,
     href: `/album?id=${encodeURIComponent(data.albums[i][0])}`,
     image: img(data.albums[i][3]),
     icon: Disc3,
@@ -168,13 +167,13 @@ function searchLibrary(lib: Library, query: string): Section[] {
   return [
     { title: "Artists", items: artists },
     { title: "Songs", items: tracks },
-    { title: "Alben", items: albums },
+    { title: "Albums", items: albums },
   ].filter((s) => s.items.length > 0);
 }
 
-// ─── Komponente ───────────────────────────────────────────────
+// ─── Component ────────────────────────────────────────────────
 
-/** Spotlight-artige Suche: deine Bibliothek, Seiten, fertige Filter — per ⌘K. */
+/** Spotlight-style search over your library, pages and preset filters, opened with ⌘K. */
 export function CommandPalette() {
   const open = useOpen();
   const router = useRouter();
@@ -183,7 +182,7 @@ export function CommandPalette() {
   const [active, setActive] = useState(0);
   const list = useRef<HTMLDivElement>(null);
 
-  // Tastatur: ⌘K / Strg+K schaltet um, "/" öffnet, Esc schließt
+  // Keyboard: ⌘K / Ctrl+K toggles, "/" opens, Esc closes
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement)?.tagName ?? "");
@@ -202,7 +201,7 @@ export function CommandPalette() {
     return () => window.removeEventListener("keydown", onKey, true);
   }, []);
 
-  // Beim Öffnen: Bibliothek laden, Eingabe zurücksetzen, Seite dahinter festhalten
+  // On open: load the library, reset the input, lock the page behind
   useEffect(() => {
     if (!open) return;
     setQuery("");
@@ -219,13 +218,13 @@ export function CommandPalette() {
     };
   }, [open, library]);
 
-  // Spotify-Katalog nur dazuholen, wenn eingeloggt (sonst still weglassen)
+  // Empty query: pages and shortcuts; otherwise library matches plus matching pages
   const sections = useMemo<Section[]>(() => {
     const q = query.trim();
     if (!q) {
       return [
-        { title: "Gehe zu", items: PAGES },
-        { title: "Ausprobieren", items: SHORTCUTS },
+        { title: "Go to", items: PAGES },
+        { title: "Try", items: SHORTCUTS },
       ];
     }
     const folded = fold(q);
@@ -233,7 +232,7 @@ export function CommandPalette() {
     const found = library ? searchLibrary(library, q) : [];
     return [
       ...found,
-      ...(pages.length > 0 ? [{ title: "Gehe zu", items: pages }] : []),
+      ...(pages.length > 0 ? [{ title: "Go to", items: pages }] : []),
     ];
   }, [query, library]);
 
@@ -243,14 +242,14 @@ export function CommandPalette() {
     setActive(0);
   }, [query]);
 
-  // Aktiven Eintrag beim Navigieren mit den Pfeiltasten im Blick halten
+  // Keep the active entry in view while moving with the arrow keys
   useEffect(() => {
     list.current
       ?.querySelector<HTMLElement>('[data-active="true"]')
       ?.scrollIntoView({ block: "nearest" });
   }, [active]);
 
-  if (!open) return <Toast>{status}</Toast>;
+  if (!open) return null;
 
   function go(item: Item) {
     item.before?.();
@@ -279,7 +278,7 @@ export function CommandPalette() {
       className="fixed inset-0 z-[70] flex items-start justify-center px-3 pt-[12vh]"
       role="dialog"
       aria-modal="true"
-      aria-label="Suche"
+      aria-label="Search"
     >
       <motion.div
         initial={{ opacity: 0 }}
@@ -302,9 +301,9 @@ export function CommandPalette() {
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Artist, Song, Album oder Seite…"
+            placeholder="Artist, song, album or page…"
             className="flex-1 bg-transparent outline-none focus-visible:outline-none text-lg placeholder:text-white/45"
-            aria-label="Suchbegriff"
+            aria-label="Search term"
             autoComplete="off"
             spellCheck={false}
           />
@@ -314,7 +313,7 @@ export function CommandPalette() {
         <div ref={list} className="overflow-y-auto p-2 flex-1">
           {flat.length === 0 ? (
             <div className="py-10 text-center text-base text-night-light">
-              {query.trim() && !library ? "Lädt deine Bibliothek…" : `Nichts gefunden für „${query.trim()}“`}
+              {query.trim() && !library ? "Loading your library…" : `Nothing found for “${query.trim()}”`}
             </div>
           ) : (
             sections.map((section) => (

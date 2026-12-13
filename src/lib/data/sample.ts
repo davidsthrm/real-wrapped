@@ -60,13 +60,14 @@ const cap = (w: string) => w[0].toUpperCase() + w.slice(1);
 export function makeSampleHistory(): History {
   const rnd = mulberry32(2018);
   const pick = <T,>(xs: T[]) => xs[Math.floor(rnd() * xs.length)];
-  const title = (n: number) =>
-    Array.from({ length: n }, () => pick(WORDS))
-      .map((w, i) => (i === 0 ? cap(w) : w))
-      .join(" ");
+  const title = (n: number) => {
+    const words = new Set<string>();
+    while (words.size < n) words.add(pick(WORDS));
+    return [...words].map((w, i) => (i === 0 ? cap(w) : w)).join(" ");
+  };
 
-  const start = new Date(2023, 2, 14);
-  const end = new Date(2026, 10, 30);
+  const start = new Date(Date.UTC(2023, 2, 14));
+  const end = new Date(Date.UTC(2026, 10, 30));
   const days = Math.round((end.getTime() - start.getTime()) / 86_400_000);
 
   // Artists with Zipf-like popularity, each with a few albums
@@ -75,7 +76,7 @@ export function makeSampleHistory(): History {
   let songId = 0;
   const artists: Artist[] = [...names].map((name, rank) => {
     const songs: Song[] = [];
-    const albums = 1 + Math.floor(rnd() * 3);
+    const albums = rank < 12 ? 3 + Math.floor(rnd() * 2) : 1 + Math.floor(rnd() * 3);
     for (let a = 0; a < albums; a++) {
       const album = title(1 + Math.floor(rnd() * 2));
       const tracks = 5 + Math.floor(rnd() * 8);
@@ -85,7 +86,7 @@ export function makeSampleHistory(): History {
           title: title(1 + Math.floor(rnd() * 3)),
           album,
           ms: Math.round((140 + rnd() * 140) * 1000),
-          weight: 1 / Math.pow(t + 1 + rnd() * 3, 0.9),
+          weight: 1 / Math.pow(t + 1 + rnd() * 3, 0.7),
         });
       }
     }
@@ -109,7 +110,7 @@ export function makeSampleHistory(): History {
 
   for (let d = 0; d < days; d++) {
     const day = new Date(start.getTime() + d * 86_400_000);
-    const weekend = day.getDay() === 0 || day.getDay() === 6;
+    const weekend = day.getUTCDay() === 0 || day.getUTCDay() === 6;
     const sessions = Math.floor(rnd() * (weekend ? 4 : 3)) + (rnd() < 0.85 ? 1 : 0);
     const active = artists.filter((a) => d >= a.from && d <= a.to);
     if (active.length === 0) continue;
@@ -117,7 +118,7 @@ export function makeSampleHistory(): History {
     for (let s = 0; s < sessions; s++) {
       const shuffle = rnd() < 0.45;
       let t = new Date(day);
-      t.setHours(choose(hours).hour, Math.floor(rnd() * 60), Math.floor(rnd() * 60));
+      t.setUTCHours(choose(hours).hour, Math.floor(rnd() * 60), Math.floor(rnd() * 60));
       const length = 4 + Math.floor(rnd() * 18);
       // A session sticks to a few artists
       const mood = Array.from({ length: 3 }, () => pick(active));
@@ -129,7 +130,7 @@ export function makeSampleHistory(): History {
         const ms = skipped ? Math.floor(2000 + rnd() * 25000) : rnd() < 0.9 ? song.ms : Math.floor(song.ms * (0.4 + rnd() * 0.5));
 
         cols.ts.push(
-          `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())} ${pad(t.getHours())}:${pad(t.getMinutes())}:${pad(t.getSeconds())}`,
+          `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())} ${pad(t.getUTCHours())}:${pad(t.getUTCMinutes())}:${pad(t.getUTCSeconds())}`,
         );
         cols.ms.push(ms);
         cols.track.push(song.title);

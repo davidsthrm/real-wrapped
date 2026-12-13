@@ -26,11 +26,11 @@ export function AllAlbums() {
 
   return (
     <StatsListLayout
-      title="Alben"
-      subtitle={lib.summary(rows.length, "Alben")}
+      title="Albums"
+      subtitle={lib.summary(rows.length, "albums")}
       covers={{
-        label: "Deine meistgehörten Alben",
-        items: topCovers(rows, (a) => ({ key: a.id, href: albumHref(a), image: a.image, label: `${a.name} · ${a.artist}` })),
+        label: "Your most played albums",
+        items: topCovers(rows, (a) => ({ key: a.id, href: albumHref(a), image: a.image, label: `${a.name}, ${a.artist}` })),
       }}
     >
       <FilterBar data={lib.data} filters={lib.filters} onChange={lib.setFilter} onReset={lib.reset} />
@@ -38,7 +38,7 @@ export function AllAlbums() {
       <PaginatedRanking
         items={rows}
         loading={!lib.ranking && !lib.failed}
-        searchPlaceholder="Album oder Artist suchen…"
+        searchPlaceholder="Search albums or artists…"
         filterFn={filterAlbum}
         detailHref={albumHref}
         renderItem={(album, position) => (
@@ -50,13 +50,13 @@ export function AllAlbums() {
             <div className="flex-1 min-w-0">
               <div className="font-medium truncate">{album.name}</div>
               <div className="text-sm text-night-light truncate">
-                {album.artist} · {album.tracks} {album.tracks === 1 ? "Song" : "Songs"}
+                {album.artist}, {album.tracks} {album.tracks === 1 ? "song" : "songs"}
               </div>
             </div>
             <div className="text-right text-base flex-shrink-0">
               <div className="font-medium tabular-nums">
                 {formatNumber(album.plays)}{" "}
-                <span className="text-night-light text-sm font-normal">Streams</span>
+                <span className="text-night-light text-sm font-normal">streams</span>
               </div>
               <div className="text-sm text-night-light tabular-nums">
                 {formatDuration(album.minutes)}

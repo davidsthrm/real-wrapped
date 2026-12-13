@@ -3,17 +3,17 @@
 @tailwind utilities;
 
 /* ────────────────────────────────────────────────────────────────
-   Design-System: Schwarz, Spotify-Grün, Liquid Glass.
-   Schrift und Ecken folgen dem festen Raster in tailwind.config.ts
-   (sechs Textgrößen, vier Schaugrößen; Radien 4 / 10 / 16 / 28).
-   Wie bei Apple: Inhalte liegen auf ruhigen, deckenden Flächen
-   (.glass-card). Glas mit backdrop-filter gehört nur der Bedienebene,
-   die darüber schwebt — Leisten, Tab-Bar, Player, Sheets, Menüs.
+   Design system: black, one accent color, Liquid Glass.
+   Type and corners follow the fixed scale in tailwind.config.ts
+   (six text sizes, four display sizes; radii 4 / 10 / 16 / 28).
+   As at Apple: content sits on calm, opaque surfaces (.glass-card).
+   Glass with backdrop-filter belongs only to the control layer that
+   floats above it: bars, tab bar, sheets, menus.
    ──────────────────────────────────────────────────────────────── */
 
 :root {
   --bg: #050505;
-  /* Deckende Inhaltsfläche und ihr Hover-Zustand */
+  /* Opaque content surface and its hover state */
   --surface: #121312;
   --surface-hover: #181918;
   --accent: 123, 97, 255;
@@ -24,15 +24,15 @@
   --radius-panel: 28px;
   --radius-inset: 16px;
   --radius-control: 10px;
-  /* Abstand der Tab-Bar zur Unterkante: auf dem iPhone knapp über dem
-     Home-Balken wie in iOS, sonst 10 px. Siehe TabBar */
+  /* Tab bar distance from the bottom edge: on iPhone just above the
+     home indicator like iOS, otherwise 10 px. See TabBar */
   --tab-bottom: max(0.625rem, calc(env(safe-area-inset-bottom) - 0.75rem));
-  /* Platz, den die Tab-Bar unten belegt — Handy und iPad hochkant */
+  /* Space the tab bar takes at the bottom, on phones and iPad in portrait */
   --dock: calc(var(--tab-bottom) + 76px);
-  /* Ton-Knopf und Mini-Player schweben 8 px über der Tab-Bar, im dunklen
-     Boden der Seite, statt weiter oben mitten über dem Inhalt */
+  /* Floating controls sit just above the tab bar, in the dark floor of
+     the page, instead of higher up over the content. Unused in this version */
   --float-bottom: calc(var(--dock) - 6px);
-  /* Platz am Seitenende für die Player-Leiste; nur gesetzt, solange sie offen ist (PlayerBar) */
+  /* Space at the page end for a bottom player bar. Unused in this version, stays 0 */
   --player-space: 0px;
   color-scheme: dark;
 }
@@ -48,19 +48,19 @@ html,
 body {
   background: var(--bg);
   color: var(--ink);
-  /* Kein Gummiband am Seitenrand: In iOS ließ sich sonst die ganze Seite
-     samt Toolbar nach unten ziehen, wie eine Website statt einer App */
+  /* No rubber banding at the page edge: otherwise iOS lets you pull the whole
+     page down with the toolbar, like a website instead of an app */
   overscroll-behavior: none;
-  /* Kein grauer Kasten beim Antippen */
+  /* No gray box on tap */
   -webkit-tap-highlight-color: transparent;
-  /* Kein Zoomen mit zwei Fingern oder Doppeltipp: Safari übergeht dafür die
-     Angabe im Viewport, Wischen in beide Richtungen bleibt */
+  /* No pinch or double-tap zoom: Safari ignores the viewport setting for
+     this; swiping in both directions still works */
   touch-action: pan-x pan-y;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
 
-/* Unter 16 px rückt iOS beim Tippen in ein Textfeld heran */
+/* Below 16 px, iOS zooms in when you tap a text field */
 @media (pointer: coarse) {
   input:not([type="range"]):not([type="file"]):not([type="checkbox"]),
   textarea {
@@ -80,7 +80,7 @@ body {
   background: rgba(var(--accent), 0.35);
 }
 
-/* Dezente Overlay-Scrollbars wie auf dem Mac */
+/* Subtle overlay scrollbars like on the Mac */
 * {
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
@@ -110,8 +110,8 @@ body {
   display: none;
 }
 
-/* In der Basis-Ebene: Felder mit eigenem Fokus-Stil (outline-none) bekommen keinen
-   zweiten, eckigen Rahmen; alles andere zeigt den Tastatur-Fokus weiter grün */
+/* In the base layer: fields with their own focus style (outline-none) get no
+   second, square outline; everything else keeps showing keyboard focus */
 @layer base {
   :focus-visible {
     outline: 2px solid rgba(var(--accent), 0.8);
@@ -122,7 +122,7 @@ body {
 /* ── Liquid Glass ──────────────────────────────────────────────── */
 
 @layer components {
-  /* Inhaltsfläche: Karten, Panels — deckend, ohne Glas */
+  /* Content surface: cards and panels, opaque, no glass */
   .glass-card {
     position: relative;
     border-radius: var(--radius-panel);
@@ -130,7 +130,7 @@ body {
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.055);
   }
 
-  /* Glas der Bedienebene: Sheets, Dialoge, Paletten */
+  /* Control-layer glass: sheets, dialogs, palettes */
   .glass-sheet {
     position: relative;
     border-radius: var(--radius-panel);
@@ -146,7 +146,7 @@ body {
       0 24px 60px -28px rgba(0, 0, 0, 0.75);
   }
 
-  /* Lichtkante: heller Rand oben links, der nach unten ausläuft */
+  /* Light edge: bright rim at the top left that fades out downward */
   .glass-sheet::before,
   .glass-pill::before {
     content: "";
@@ -169,7 +169,7 @@ body {
     pointer-events: none;
   }
 
-  /* Kapseln: Toolbar, Player, Chips, Felder */
+  /* Capsules: toolbar, chips, fields */
   .glass-pill {
     position: relative;
     border-radius: 999px;
@@ -186,17 +186,17 @@ body {
       0 12px 32px -14px rgba(0, 0, 0, 0.7);
   }
 
-  /* Schwebende Leisten brauchen mehr Deckkraft, damit Text darauf lesbar bleibt */
+  /* Floating bars need more opacity so text on them stays readable */
   .glass-bar {
     background: linear-gradient(180deg, rgba(34, 36, 34, 0.72) 0%, rgba(18, 19, 18, 0.72) 100%);
     -webkit-backdrop-filter: blur(34px) saturate(190%);
     backdrop-filter: blur(34px) saturate(190%);
   }
 
-  /* Boden unter der Tab-Bar: der Inhalt läuft nach unten ins Schwarz aus,
-     statt unter der Leiste weiter sichtbar zu sein */
-  /* Reicht bis über den Ton-Knopf (--float-bottom), damit auch der auf
-     abgedunkeltem Grund sitzt und keinen lesbaren Inhalt verdeckt */
+  /* Floor under the tab bar: content fades into black toward the bottom
+     instead of staying visible under the bar */
+  /* Reaches above --float-bottom so floating controls also sit on a
+     darkened ground and don't cover readable content */
   .tab-scrim {
     height: calc(var(--dock) + 3.5rem);
     background: linear-gradient(
@@ -208,8 +208,8 @@ body {
     );
   }
 
-  /* Dasselbe oben: Unter Uhr und Akku läuft der Inhalt ins Schwarz aus,
-     statt beim Scrollen hinter der Statusleiste sichtbar zu bleiben */
+  /* Same at the top: under the clock and battery, content fades into black
+     instead of staying visible behind the status bar while scrolling */
   .top-scrim {
     height: calc(max(0.75rem, env(safe-area-inset-top)) + 26px);
     background: linear-gradient(
@@ -220,14 +220,14 @@ body {
     );
   }
 
-  /* Eingelassene Fläche innerhalb einer Karte (kein eigener Blur) */
+  /* Inset surface inside a card (no blur of its own) */
   .glass-inset {
     border-radius: var(--radius-inset);
     background: rgba(255, 255, 255, 0.04);
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.055);
   }
 
-  /* Klickbare Flächen: leicht aufhellen statt hüpfen */
+  /* Clickable surfaces: brighten slightly instead of bouncing */
   .card-hover,
   .premium-hover {
     transition:
@@ -240,7 +240,7 @@ body {
     background: var(--surface-hover);
   }
 
-  /* Listenzeilen */
+  /* List rows */
   .row {
     display: flex;
     align-items: center;
@@ -263,7 +263,7 @@ body {
     box-shadow: inset 0 0 0 1px rgba(var(--accent), 0.35);
   }
 
-  /* Runder Play-Button in Listen */
+  /* Round play button */
   .play-btn {
     display: inline-flex;
     align-items: center;
@@ -309,7 +309,7 @@ body {
     transform: scale(0.98);
   }
 
-  /* Segmentierte Auswahl (wie NSSegmentedControl) */
+  /* Segmented control (like NSSegmentedControl) */
   .segmented {
     display: inline-flex;
     padding: 3px;
@@ -320,7 +320,7 @@ body {
   }
   .segmented > button {
     border-radius: 999px;
-    /* 32 px hoch, mit dem Rahmen der Gruppe 38 px Tippfläche */
+    /* 32 px tall, 38 px tap target with the group's border */
     min-height: 32px;
     padding: 0.3rem 0.85rem;
     color: var(--ink-2);
@@ -339,7 +339,7 @@ body {
     box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.5);
   }
 
-  /* Auswahlfeld als Glas-Kapsel */
+  /* Select field as a glass capsule */
   .select-pill {
     appearance: none;
     -webkit-appearance: none;
@@ -358,7 +358,7 @@ body {
   .select-pill:hover {
     background-color: rgba(255, 255, 255, 0.11);
   }
-  /* Ein gesetzter Filter ist auf einen Blick zu erkennen */
+  /* An active filter is visible at a glance */
   .select-pill.is-active {
     background-color: rgba(var(--accent), 0.18);
     box-shadow: inset 0 0 0 1px rgba(var(--accent), 0.55);
@@ -370,7 +370,7 @@ body {
     color: #fff;
   }
 
-  /* Textfeld */
+  /* Text field */
   .field {
     width: 100%;
     border-radius: 999px;
@@ -392,7 +392,7 @@ body {
       0 0 0 4px rgba(var(--accent), 0.14);
   }
 
-  /* Kurzmeldung („Spielt auf …“) */
+  /* Short status message */
   .toast {
     border-radius: 999px;
     padding: 0.45rem 0.95rem;
@@ -407,14 +407,14 @@ body {
       0 14px 34px -12px rgba(0, 0, 0, 0.8);
   }
 
-  /* Kleine Beschriftung über einem Wert */
+  /* Small label above a value */
   .label {
     font-size: 0.8125rem;
     font-weight: 500;
     color: var(--ink-2);
   }
 
-  /* Fortschrittsbalken */
+  /* Progress bar */
   .meter {
     height: 6px;
     border-radius: 999px;
@@ -435,7 +435,7 @@ body {
   }
 }
 
-/* ── Seek-Slider im Player ─────────────────────────────────────── */
+/* ── Seek slider ───────────────────────────────────────────────── */
 
 .seek {
   appearance: none;
@@ -478,9 +478,9 @@ body {
   background: #fff;
 }
 
-/* ── Animationen ───────────────────────────────────────────────── */
+/* ── Animations ────────────────────────────────────────────────── */
 
-/* Cover-Wand im Hero: läuft endlos durch, hält unter dem Mauszeiger an */
+/* Cover wall in the hero: loops endlessly, pauses under the pointer */
 .cover-wall {
   -webkit-mask-image:
     linear-gradient(to right, transparent, #000 30%),
@@ -510,7 +510,7 @@ body {
 .cover-wall:focus-within .cover-track {
   animation-play-state: paused;
 }
-/* Um eine Kopie der Liste weiter, inklusive des halben Abstands (gap 0.75rem) */
+/* Move by one copy of the list, including half the gap (gap 0.75rem) */
 @keyframes cover-scroll-y {
   to {
     transform: translateY(calc(-50% - 0.375rem));
@@ -521,8 +521,8 @@ body {
     transform: translateX(calc(-50% - 0.375rem));
   }
 }
-/* Kalender: die Tage füllen sich Woche für Woche. Nur "backwards", damit
-   Hover danach wieder skalieren darf */
+/* Calendar: the days fill in week by week. Only "backwards", so hover
+   can scale again afterwards */
 .day-in {
   animation: day-in 360ms var(--ease-out) backwards;
 }
@@ -532,60 +532,13 @@ body {
     transform: scale(0.6);
   }
 }
-/* Ohne Bewegung: sofort alle Tage, keine gestaffelte Verzögerung */
+/* Reduced motion: all days at once, no staggered delay */
 @media (prefers-reduced-motion: reduce) {
   .day-in {
     animation: none;
   }
 }
-/* Entdecken: die Platte hinter der Hülle des besten Tipps. Läuft der Song,
-   gleitet sie heraus (Zustand: spielt) und dreht sich wie auf 33 ⅓ */
-.vinyl {
-  position: absolute;
-  top: 4%;
-  bottom: 4%;
-  right: 0;
-  aspect-ratio: 1;
-  border-radius: 999px;
-  background:
-    radial-gradient(circle, transparent 0 31%, #0b0b0b 31.5% 33%, transparent 33.5%),
-    repeating-radial-gradient(circle, #121212 0 1.5px, #1c1c1c 1.5px 3px);
-  box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-  transform: translateX(45%);
-  transition: transform 600ms var(--ease-drawer);
-}
-.vinyl-out {
-  transform: translateX(70%);
-}
-.vinyl-label {
-  position: absolute;
-  inset: 33%;
-  width: 34%;
-  height: 34%;
-  border-radius: 999px;
-  object-fit: cover;
-  animation: vinyl-spin 1.8s linear infinite;
-  animation-play-state: paused;
-}
-.vinyl-out .vinyl-label {
-  animation-play-state: running;
-}
-@keyframes vinyl-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-/* Der Tipp kommt beim Laden und nach „Nächster Tipp“ */
-.featured-in {
-  animation: featured-in 400ms var(--ease-out) both;
-}
-@keyframes featured-in {
-  from {
-    opacity: 0;
-    transform: scale(0.98);
-  }
-}
-/* Neue Spitze nach einem Filterwechsel blendet ein */
+/* New top after a filter change fades in */
 .drift-in {
   animation: drift-in 250ms var(--ease-out) both;
 }
@@ -595,7 +548,7 @@ body {
   }
 }
 
-/* Fortschrittsbalken, solange ein Schritt keinen Zähler meldet */
+/* Progress bar while a step reports no count */
 @keyframes indeterminate {
   from {
     transform: translateX(-100%);
@@ -625,7 +578,7 @@ body {
   }
 }
 
-/* Ohne backdrop-filter (ältere Browser) bleiben die Flächen lesbar */
+/* Without backdrop-filter (older browsers) the surfaces stay readable */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass-sheet,
   .glass-pill {
@@ -637,7 +590,7 @@ body {
   }
 }
 
-/* Startbildschirm der installierten App, siehe LaunchScreen.tsx */
+/* Launch screen of the installed app, see LaunchScreen.tsx */
 .launch {
   display: none;
 }
@@ -683,152 +636,10 @@ body {
   .launch-mark rect { animation: none; }
 }
 
-/* Wrapped Labor ab Desktop-Breite: Karte im Vollbild, die Seite scrollt nicht */
-html.lab-fullscreen {
-  overflow: hidden;
-  --lab-bottom: 0px;
-}
-html.lab-fullscreen body {
-  overflow: hidden;
-  padding-bottom: 0;
-}
-/* Ton-Knopf im Labor: fährt mit der linken Seitenleiste. Steht er in einer Zeile
-   mit dem Kartenschlüssel, erscheint der Songname über ihm statt über dem Schlüssel */
-html.lab-fullscreen .sound-dock {
-  /* mittig auf einer Linie mit dem 44 px hohen Schlüssel */
-  bottom: calc(1rem + 2px + var(--lab-bottom));
-  transform: translateX(var(--dock-shift, 0px));
-  transition: transform 400ms var(--ease-drawer);
-}
-html.lab-fullscreen[data-lab-dock="row"] .sound-dock {
-  flex-direction: column-reverse;
-  align-items: flex-start;
-}
-/* Leiste am Ton-Knopf: Sie wächst aus dem Knopf heraus und zieht sich dorthin zurück.
-   Das Glas selbst blendet nicht, nur sein Ausschnitt ändert sich: Safari schaltet einen
-   Weichzeichner, dessen Deckkraft sich ändert, hart um. Zu geht es schneller als auf */
-.sound-label {
-  clip-path: inset(-2rem 100% -2rem 0 round 999px);
-  transform: translateX(-0.375rem);
-  transition:
-    clip-path 200ms var(--ease-out),
-    transform 200ms var(--ease-out);
-}
-.sound-label > * {
-  opacity: 0;
-  transition: opacity 140ms var(--ease-out);
-}
-.sound-label[data-show] {
-  clip-path: inset(-2rem -2rem -2rem -2rem round 999px);
-  transform: none;
-  transition-duration: 280ms;
-}
-.sound-label[data-show] > * {
-  opacity: 1;
-  transition: opacity 220ms var(--ease-out) 60ms;
-}
-@media (hover: hover) and (pointer: fine) {
-  .sound-dock:hover .sound-label,
-  .sound-dock:focus-within .sound-label {
-    clip-path: inset(-2rem -2rem -2rem -2rem round 999px);
-    transform: none;
-    transition-duration: 280ms;
-  }
-  .sound-dock:hover .sound-label > *,
-  .sound-dock:focus-within .sound-label > * {
-    opacity: 1;
-    transition: opacity 220ms var(--ease-out) 60ms;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sound-label,
-  .sound-label[data-show],
-  .sound-dock:hover .sound-label,
-  .sound-dock:focus-within .sound-label {
-    /* Ohne Bewegung: Die Leiste steht sofort da, nur ihr Text blendet */
-    transform: none;
-    transition: none;
-  }
-}
-/* Offener Player unten: Die Seite endet über ihm statt dahinter */
-html:has(.player-dock) {
-  --player-space: 5.5rem;
-}
-/* Offener Player unten: schwebende Panels machen ihm Platz */
-html.lab-fullscreen:has(.player-dock) {
-  --lab-bottom: 5.25rem;
-}
-
-/* Labor: Bewegung. Kurven nach Emil Kowalski: kräftiges ease-out für UI,
-   ease-in-out für Bewegung auf dem Bildschirm, die iOS-Kurve für Seitenleisten */
+/* Motion curves after Emil Kowalski: strong ease-out for UI,
+   ease-in-out for on-screen movement, the iOS curve for sidebars */
 :root {
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
-@keyframes lab-fade {
-  from { opacity: 0; transform: translateY(4px); }
-}
-@keyframes lab-scale-in {
-  from { opacity: 0; transform: scale(0.96); }
-}
-@keyframes lab-dim {
-  from { opacity: 0; }
-}
-/* Panel-Inhalt beim Wechsel: kurz, damit häufiges Klicken nicht träge wirkt */
-.lab-fade { animation: lab-fade 200ms var(--ease-out) both; }
-/* Dialog: mittig, aus 96 % */
-.lab-modal { animation: lab-scale-in 250ms var(--ease-out) both; }
-.lab-modal[data-closing="true"] { animation: lab-scale-out 200ms var(--ease-out) forwards; }
-.lab-dim { animation: lab-dim 250ms var(--ease-out) both; }
-.lab-dim[data-closing="true"] { animation: lab-dim-out 200ms var(--ease-out) forwards; }
-@keyframes lab-scale-out {
-  to { opacity: 0; transform: scale(0.96); }
-}
-@keyframes lab-dim-out {
-  to { opacity: 0; }
-}
-/* Zeitreise-Leiste wächst aus dem Knopf unten heraus */
-.lab-rise { transform-origin: bottom center; animation: lab-scale-in 200ms var(--ease-out) both; }
-/* Aufklappen ohne feste Höhe: die Zeile wächst von 0fr auf 1fr */
-.lab-collapse {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 200ms var(--ease-out);
-}
-.lab-collapse[data-open="true"] { grid-template-rows: 1fr; }
-.lab-collapse > * { min-height: 0; overflow: hidden; }
-/* Seitenleiste und alles, was mit ihr wandert */
-.lab-drawer { transition: transform 400ms var(--ease-drawer); }
-.lab-instant, .lab-instant * { transition: none !important; animation: none !important; }
-/* Zeitreise: das Jahr rollt in Reiserichtung, wie ein Filmtitel */
-@keyframes lab-year-in { from { transform: translateY(calc(var(--dir) * 70%)); opacity: 0; } }
-@keyframes lab-year-out { to { transform: translateY(calc(var(--dir) * -70%)); opacity: 0; } }
-.lab-year-in { animation: lab-year-in 600ms var(--ease-out) both; }
-.lab-year-out { animation: lab-year-out 450ms var(--ease-out) both; }
-
-@media (prefers-reduced-motion: reduce) {
-  .lab-fade, .lab-modal, .lab-rise, .lab-year-in { animation-name: lab-dim; }
-  .lab-year-out { animation-name: lab-dim-out; }
-}
-
-/* Musik im Hintergrund: drei Balken wie im Logo. Sie tanzen nur, solange etwas läuft */
-.sound-bars { display: flex; align-items: flex-end; gap: 2px; height: 14px; }
-.sound-bars > span { width: 3px; height: 100%; border-radius: 2px; background: #7B61FF; transform-origin: bottom; transform: scaleY(0.35); transition: transform 300ms var(--ease-out), background-color 200ms ease; }
-.sound-bars > span:nth-child(2) { transform: scaleY(0.6); }
-.sound-bars.is-muted > span { background: rgba(255, 255, 255, 0.35); transform: scaleY(0.2); }
-.sound-bars.is-playing > span { animation: sound-bar 900ms ease-in-out infinite alternate; }
-.sound-bars.is-playing > span:nth-child(2) { animation-duration: 700ms; animation-delay: -300ms; }
-.sound-bars.is-playing > span:nth-child(3) { animation-duration: 1100ms; animation-delay: -500ms; }
-@keyframes sound-bar { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
-@media (prefers-reduced-motion: reduce) {
-  .sound-bars.is-playing > span { animation: none; transform: scaleY(0.8); }
-}
-
-/* Playlist-Baukasten: Plan und Songs blenden gestaffelt ein, einmal pro Ergebnis */
-@keyframes mix-in { from { opacity: 0; transform: translateY(6px); } }
-.mix-in { animation: mix-in 320ms var(--ease-out) both; }
-@media (prefers-reduced-motion: reduce) {
-  .mix-in { animation-name: fade-only; }
-}
-@keyframes fade-only { from { opacity: 0; } }

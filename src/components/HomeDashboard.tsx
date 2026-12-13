@@ -16,7 +16,7 @@ import Link from "next/link";
 import { filterQuery, replaceFilters } from "@/lib/filters";
 import type { Filters } from "@/lib/explore";
 
-/** Fertige Filter als Einstieg in die Ranglisten. */
+/** Preset filters as shortcuts into the rankings. */
 const SHORTCUTS: Array<{ label: string; filters: Partial<Filters> }> = [
   { label: "Mornings", filters: { time: "0" } },
   { label: "Evenings", filters: { time: "2" } },
@@ -31,7 +31,7 @@ export function HomeDashboard() {
   const overview = useOverview();
   const years = yearsOf(overview);
 
-  // "Alle Jahre" zeigt bei den Entdeckungen das aktuellste Jahr
+  // "All years" shows the latest year for discoveries
   const discoveryYear = year === "all" ? (years[0] ?? new Date().getFullYear()) : Number(year);
 
   return (
@@ -40,26 +40,26 @@ export function HomeDashboard() {
 
       <Overview />
 
-      {/* Favoriten: meistgehört oder neu entdeckt, ein Abschnitt statt zwei */}
+      {/* Favorites: most played or new discoveries, one section instead of two */}
       <section className="space-y-4 pt-2">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-          <h2 className="text-xl font-bold tracking-tight">Deine Favoriten</h2>
+          <h2 className="text-xl font-bold tracking-tight">Your favorites</h2>
           <div className="flex items-center gap-2">
-            <div className="segmented" role="group" aria-label="Auswahl">
+            <div className="segmented" role="group" aria-label="View">
               <button type="button" aria-pressed={view === "top"} onClick={() => setView("top")}>
-                Meistgehört
+                Most played
               </button>
               <button type="button" aria-pressed={view === "new"} onClick={() => setView("new")}>
-                Neu entdeckt
+                New discoveries
               </button>
             </div>
             <select
               value={year}
               onChange={(e) => setYear(e.target.value)}
               className="select-pill"
-              aria-label="Zeitraum"
+              aria-label="Time range"
             >
-              <option value="all">Alle Jahre</option>
+              <option value="all">All years</option>
               {years.map((y) => (
                 <option key={y} value={y}>
                   {y}
@@ -85,7 +85,7 @@ export function HomeDashboard() {
 
         {view === "top" && (
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="text-sm text-night-light mr-1">Top-Songs:</span>
+            <span className="text-sm text-night-light mr-1">Top songs:</span>
             {SHORTCUTS.map((s) => (
               <Link
                 key={s.label}
@@ -107,7 +107,7 @@ export function HomeDashboard() {
       <Habits />
 
       <footer className="pt-8 text-center text-white/45 text-sm">
-        {overview && `Stand ${formatDate(overview.last_stream)} · `}Spotify Extended Streaming History
+        {overview ? `Data up to ${formatDate(overview.last_stream)}, from your Spotify streaming history` : "From your Spotify streaming history"}
       </footer>
     </main>
   );

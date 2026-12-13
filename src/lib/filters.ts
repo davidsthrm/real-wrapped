@@ -4,9 +4,9 @@ import { useEffect, useSyncExternalStore } from "react";
 import { NO_FILTERS, type Filters } from "@/lib/explore";
 
 /**
- * Die aktiven Filter der Ranglisten (Artists, Tracks, Alben). Sie gelten für
- * alle drei Seiten gemeinsam und stehen in der URL, damit Zurück-Button,
- * Neuladen und geteilte Links denselben Stand zeigen.
+ * The active filters of the rankings (artists, songs, albums). They apply to
+ * all three pages together and live in the URL, so the back button, reloads
+ * and shared links show the same state.
  */
 
 const KEYS = Object.keys(NO_FILTERS) as Array<keyof Filters>;
@@ -22,7 +22,7 @@ export function isFiltered(filters: Filters): boolean {
   return KEYS.some((k) => filters[k] !== "");
 }
 
-/** "?genre=german+indie&year=2024" — leer, wenn nichts gefiltert ist. */
+/** "?genre=german+indie&year=2024", empty when nothing is filtered. */
 export function filterQuery(filters: Partial<Filters>): string {
   const params = new URLSearchParams();
   for (const key of KEYS) {
@@ -38,7 +38,7 @@ function writeUrl() {
   window.history.replaceState(window.history.state, "", url);
 }
 
-/** Filter ersetzen (z. B. beim Klick auf ein Genre auf der Startseite). */
+/** Replace the filters (e.g. when you click a genre on the home page). */
 export function replaceFilters(next: Partial<Filters>) {
   current = { ...NO_FILTERS, ...next };
   emit();
@@ -52,8 +52,8 @@ function subscribe(listener: () => void) {
 }
 
 /**
- * Für die Ranglisten-Seiten: liest beim Öffnen die Filter aus der URL (oder
- * trägt die noch aktiven dort ein) und hält URL und Zustand danach synchron.
+ * For the ranking pages: on open, reads the filters from the URL (or writes
+ * the still active ones into it) and then keeps URL and state in sync.
  */
 export function useFilters() {
   const filters = useSyncExternalStore(subscribe, () => current, () => NO_FILTERS);

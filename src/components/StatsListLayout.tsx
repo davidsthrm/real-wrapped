@@ -7,18 +7,18 @@ import { CoverDrift, type DriftItem } from "./CoverDrift";
 interface Props {
   title: string;
   subtitle?: string;
-  /** Die Spitze der Liste läuft neben dem Titel durch und folgt den Filtern */
+  /** The top of the list scrolls next to the title and follows the filters */
   covers?: { items: DriftItem[]; label: string };
   children: ReactNode;
 }
 
-/** Rahmen für die Statistik-Unterseiten: großer Titel, darunter der Inhalt. */
+/** Frame for the stats subpages: large title, content below. */
 export function StatsListLayout({ title, subtitle, covers, children }: Props) {
   const items = covers?.items ?? [];
-  // Neue Filter, neue Spitze: die Bahn wird neu aufgebaut und blendet ein
+  // New filters, new top: the lane is rebuilt and fades in
   const signature = items.slice(0, 6).map((i) => i.key).join("|");
-  // Ab 8 Covern läuft ein Streifen, ab 16 in zwei Bahnen. Jede Bahn wird auf
-  // 16 Cover aufgefüllt (16 × 76 px ist breiter als jeder Streifen)
+  // From 8 covers one strip scrolls, from 16 two lanes. Each lane is filled up
+  // to 16 covers (16 × 76 px is wider than any strip)
   const hasCovers = !!covers && items.length >= 8;
   const lanes = items.length >= 16 ? 2 : 1;
   return (

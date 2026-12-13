@@ -1,7 +1,7 @@
 import { NextResponse } from "../next-shim";
 import { query } from "@/lib/db";
 
-/** Artist und Song des Monats — für jeden Monat der jeweils meistgehörte. */
+/** Artist and song of the month: the most played one for every month. */
 export async function GET() {
   const artists = await query<{
     month: string;

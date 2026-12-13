@@ -9,12 +9,12 @@ const GAP = 1;
 const HEIGHT = 20;
 const max = Math.max(...LOGO_BARS);
 
-/** Höhe eines Balkens relativ zur Gesamthöhe (0–1), mit sichtbarer Mindesthöhe */
+/** Bar height relative to the full height (0–1), with a visible minimum */
 export const barShare = (value: number) => Math.max(0.14, value / max);
 
-/** floor: Mindesthöhe der Balken; im Schriftzug höher, damit sie als Striche lesbar bleiben */
+/** floor: minimum bar height; higher in the wordmark so the bars still read as strokes */
 export function LogoMark({ className, floor = 0.14, slim }: { className?: string; floor?: number; slim?: boolean }) {
-  // Schmal: Im Schriftzug ist das Zeichen ein Buchstabe und darf nicht breiter wirken als ein „l“ mit Schwung
+  // Slim: in the wordmark the mark is a letter and must not look wider than a flowing "l"
   const bar = slim ? 1.5 : BAR;
   const gap = slim ? 0.75 : GAP;
   const width = LOGO_BARS.length * bar + (LOGO_BARS.length - 1) * gap;
@@ -29,14 +29,14 @@ export function LogoMark({ className, floor = 0.14, slim }: { className?: string
 }
 
 /**
- * Der Schriftzug: Die neun Balken stehen für das „l“ in real. Unter 640 px
- * bleibt nur das Zeichen (compact), daneben ist dort kein Platz.
+ * The wordmark: the nine bars stand for the "l" in real. Below 640 px only the
+ * mark stays (compact), there is no room for the text.
  */
 export function Wordmark({ className, markClassName, compact }: { className?: string; markClassName?: string; compact?: boolean }) {
   const text = compact ? "hidden sm:inline" : undefined;
   return (
     <span className={`inline-flex items-baseline font-extrabold tracking-[-0.04em] leading-none whitespace-nowrap ${className ?? ""}`}>
-      <span className="sr-only">Real Wrapped</span>
+      <span className="sr-only">real wrapped</span>
       <span aria-hidden className={text}>rea</span>
       <LogoMark slim floor={0.36} className={`h-[0.8em] w-auto shrink-0 mx-[0.06em] text-accent ${markClassName ?? ""}`} />
       <span aria-hidden className={`${text ?? ""} ml-[0.2em] text-white/55`}>wrapped</span>

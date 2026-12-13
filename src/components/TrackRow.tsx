@@ -12,12 +12,12 @@ interface Props {
   artist?: string;
   image?: string | null;
   href: string;
-  /** Rechte Spalte, z. B. Plays */
+  /** Right column, e.g. plays */
   right?: ReactNode;
   onNavigate?: () => void;
-  /** Breite der Rang-Spalte für lange Listen */
+  /** Wider rank column for long lists */
   wide?: boolean;
-  /** 0–1: Balken im Hintergrund, z. B. Plays relativ zu Platz 1 */
+  /** 0–1: background bar, e.g. plays relative to #1 */
   bar?: number;
 }
 

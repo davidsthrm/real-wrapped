@@ -26,7 +26,7 @@ interface WrappedData {
     unique_tracks: number;
     unique_artists: number;
     active_days: number;
-    /** Minuten bis 15. November — so weit zählt Spotifys Wrapped */
+    /** Minutes up to November 15, as far as Spotify's Wrapped counts */
     spotify_minutes: number;
     last_day: string;
   };
@@ -39,7 +39,7 @@ interface WrappedData {
   } | null;
   genreCount: number;
   era: { from: number; to: number; share: number; current_share: number } | null;
-  /** Fehlt in älteren Exporten der Live-Seite */
+  /** Null without release years, which this version doesn't have */
   listeningAge?: { age: number; from: number; to: number; factor: number } | null;
   topTracks: Array<{
     track_name: string;
@@ -78,49 +78,49 @@ interface WrappedData {
   } | null;
 }
 
-const MONTHS = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MONTHS_LONG = [
-  "Januar", "Februar", "März", "April", "Mai", "Juni",
-  "Juli", "August", "September", "Oktober", "November", "Dezember",
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
 ];
 
-/** "2023-01-08 …" → "Januar 2023" */
+/** "2023-01-08 …" → "January 2023" */
 const monthYear = (input: string) =>
   `${MONTHS_LONG[Number(input.slice(5, 7)) - 1]} ${input.slice(0, 4)}`;
 
-/** "2025-08-04 …" → { day: "4. August", year: "2025" } */
+/** "2025-08-04 …" → { day: "August 4", year: "2025" } */
 function longDate(input: string) {
   const [y, m, d] = input.slice(0, 10).split("-").map(Number);
-  return { day: `${d}. ${MONTHS_LONG[m - 1]}`, year: String(y) };
+  return { day: `${MONTHS_LONG[m - 1]} ${d}`, year: String(y) };
 }
 
 interface Props {
   year: number;
-  /** Jahr davor, wenn es dafür Daten gibt: für die Vergleichszeilen */
+  /** The year before, if it has data: for the comparison lines */
   previousYear?: number;
   onClose: () => void;
 }
 
 interface Slide {
   key: string;
-  /** Bilder, die der Folie ihre Farbe geben können: Das erste farbige gewinnt */
+  /** Images that can tint the slide: the first colorful one wins */
   images: Array<string | null | undefined>;
   node: ReactNode;
 }
 
-// ─── Farbe ────────────────────────────────────────────────────
+// ─── Color ────────────────────────────────────────────────────
 
 interface Palette {
   bg: string;
   accent: string;
 }
 
-/** Ohne Bild oder bei grauen Covern: neutrales Dunkel, Akzent in Spotify-Grün */
+/** No image (always the case in this version) or a gray cover: neutral dark with a purple accent */
 const NEUTRAL: Palette = { bg: "#121212", accent: "#9580FF" };
 
 /**
- * Aus der Hauptfarbe eines Covers wird die Bühne der Folie: derselbe Farbton,
- * so dunkel, dass weiße Schrift sicher lesbar bleibt, dazu ein heller Akzent.
+ * A cover's main color becomes the slide's backdrop: same hue, dark enough
+ * for white text to stay readable, plus a light accent.
  */
 function paletteOf(rgb: string | undefined): Palette {
   if (!rgb) return NEUTRAL;
@@ -134,12 +134,12 @@ function paletteOf(rgb: string | undefined): Palette {
   if (s < 0.12) return NEUTRAL;
   let h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
   h = Math.round(h * 60 + 360) % 360;
-  // Blasse Cover bekommen etwas mehr Farbe, grelle etwas weniger
+  // Pale covers get a bit more color, loud ones a bit less
   const sat = Math.round(Math.min(Math.max(s, 0.42), 0.68) * 100);
   return { bg: `hsl(${h} ${sat}% 14%)`, accent: `hsl(${h} ${Math.max(sat, 60)}% 78%)` };
 }
 
-/** Hauptfarbe je Bild-URL, einmal für alle Folien ermittelt. */
+/** Main color per image URL, computed once for all slides. */
 function useTints(urls: Array<string | null | undefined>): Record<string, string> {
   const [tints, setTints] = useState<Record<string, string>>({});
   const key = [...new Set(urls.filter(Boolean))].join("\n");
@@ -155,7 +155,7 @@ function useTints(urls: Array<string | null | undefined>): Record<string, string
           if (!cancelled) setTints((t) => ({ ...t, [url]: `${c.value[0]},${c.value[1]},${c.value[2]}` }));
         })
         .catch(() => {
-          // Bild nicht lesbar: Die Folie bleibt neutral
+          // Image not readable: the slide stays neutral
         });
     }
     return () => {
@@ -167,21 +167,21 @@ function useTints(urls: Array<string | null | undefined>): Record<string, string
   return tints;
 }
 
-// ─── Vergleich mit dem Vorjahr ────────────────────────────────
+// ─── Comparison with the previous year ────────────────────────────────
 
-/** Wie viele Tage des Jahres die Daten abdecken (ein laufendes Jahr ist kürzer). */
+/** How many days of the year the data covers (a year in progress is shorter). */
 function daysCovered(o: WrappedData["overview"]): number {
   if (!o.last_day) return 365;
   const [y, m, d] = o.last_day.slice(0, 10).split("-").map(Number);
   return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 0)) / 86_400_000);
 }
 
-/** Hörzeit pro Kalendertag: So lassen sich auch ein laufendes und ein volles Jahr vergleichen. */
+/** Listening time per calendar day, so a year in progress compares fairly with a full one. */
 const minutesPerDay = (o: WrappedData["overview"]) => o.total_minutes / Math.max(daysCovered(o), 1);
 
 function duration(minutes: number): string {
   const total = Math.round(minutes);
-  if (total < 60) return `${total} Minuten`;
+  if (total < 60) return `${total} minutes`;
   return `${Math.floor(total / 60)} h ${total % 60} min`;
 }
 
@@ -192,9 +192,8 @@ async function loadYear(year: number): Promise<WrappedData> {
 }
 
 /**
- * Jahresrückblick als Story im Vollbild: eine Aussage pro Folie, jede Folie in
- * der Farbe ihres Covers. Weiter mit Knopf, Pfeiltasten, Leertaste oder Wischen.
- * Dazu laufen die Top-Songs des Jahres, angefangen bei Platz 1.
+ * Year review as a full-screen story: one point per slide, each slide in the
+ * color of its cover. Move on with the button, arrow keys, space or a swipe.
  */
 export function WrappedModal({ year, previousYear, onClose }: Props) {
   const [data, setData] = useState<WrappedData | null>(null);
@@ -222,7 +221,7 @@ export function WrappedModal({ year, previousYear, onClose }: Props) {
     };
   }, [year]);
 
-  // Das Vorjahr ist Beiwerk: Fehlt es, entfallen nur die Vergleichszeilen
+  // The previous year is optional: without it, only the comparison lines drop out
   useEffect(() => {
     if (!previousYear) return;
     let cancelled = false;
@@ -238,8 +237,8 @@ export function WrappedModal({ year, previousYear, onClose }: Props) {
 
   const slides = useMemo<Slide[]>(() => {
     if (!data) return [];
-    // Die Farbe des Jahres: das Bild des Top-Artists, bei einem Schwarz-Weiß-Foto das
-    // Cover des Top-Songs oder -Albums. Zahlen-Folien kehren zu ihr zurück.
+    // The year's color: the top artist's image, or for a black-and-white photo the
+    // cover of the top song or album. Number slides return to it.
     const lead = [data.topArtists[0]?.image_url, data.topTracks[0]?.image_url, data.topAlbums[0]?.image_url];
     const list: Slide[] = [{ key: "intro", images: lead, node: <IntroSlide data={data} /> }];
     if (data.introTrack) {
@@ -288,7 +287,7 @@ export function WrappedModal({ year, previousYear, onClose }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose, next, prev]);
 
-  // Seite dahinter nicht mitscrollen
+  // Keep the page behind from scrolling
   useEffect(() => {
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -297,7 +296,7 @@ export function WrappedModal({ year, previousYear, onClose }: Props) {
     };
   }, []);
 
-  // Wischen: nur klar waagerechte Bewegungen, damit Scrollen in langen Folien frei bleibt
+  // Swipe: only clearly horizontal moves, so scrolling in long slides still works
   function onTouchStart(e: TouchEvent) {
     const t = e.touches[0];
     touch.current = { x: t.clientX, y: t.clientY };
@@ -320,7 +319,7 @@ export function WrappedModal({ year, previousYear, onClose }: Props) {
       .map((url) => paletteOf(url ? tints[url] : undefined))
       .find((p) => p !== NEUTRAL) ?? NEUTRAL;
 
-  // Als Portal direkt in <body>, damit das Overlay über Toolbar und Player liegt
+  // Portal straight into <body> so the overlay sits above the toolbar
   return createPortal(
     <MotionConfig reducedMotion="user">
       <motion.div
@@ -328,7 +327,7 @@ export function WrappedModal({ year, previousYear, onClose }: Props) {
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
-        aria-label={`Jahresrückblick ${year}`}
+        aria-label={`Year review ${year}`}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.25 }}
@@ -337,7 +336,7 @@ export function WrappedModal({ year, previousYear, onClose }: Props) {
         className="fixed inset-0 z-[60] flex flex-col text-white transition-colors duration-700 focus:outline-none focus-visible:outline-none"
         style={{ backgroundColor: colors.bg, "--accent": colors.accent } as CSSProperties}
       >
-        {/* Fortschritt + Kopfzeile */}
+        {/* Progress and header */}
         <header className="w-full max-w-5xl mx-auto px-5 md:px-10 pt-[max(1rem,env(safe-area-inset-top))]">
           <div className="flex gap-1.5" aria-hidden>
             {(slides.length > 0 ? slides : [{ key: "loading" }]).map((s, i) => (
@@ -361,15 +360,15 @@ export function WrappedModal({ year, previousYear, onClose }: Props) {
           </div>
           <div className="flex items-center justify-between mt-1">
             <div className="text-sm font-medium">
-              Jahresrückblick <span className="text-white/60 tabular-nums">{year}</span>
+              Year review <span className="text-white/60 tabular-nums">{year}</span>
             </div>
             <div className="flex items-center -mr-3">
               <button
                 type="button"
                 onClick={onClose}
                 className="w-11 h-11 rounded-full flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition-colors"
-                title="Schließen (Esc)"
-                aria-label="Schließen"
+                title="Close (Esc)"
+                aria-label="Close"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -377,15 +376,15 @@ export function WrappedModal({ year, previousYear, onClose }: Props) {
           </div>
         </header>
 
-        {/* Folie */}
+        {/* Slide */}
         <div className="flex-1 relative min-h-0">
           {failed ? (
             <div className="absolute inset-0 flex items-center justify-center text-white/70">
-              Für {year} gibt es keine Daten.
+              No data for {year}.
             </div>
           ) : !data ? (
             <div role="status" className="absolute inset-0 flex items-center justify-center text-white/70">
-              {year} wird geladen
+              Loading {year}
             </div>
           ) : (
             <AnimatePresence mode="wait" initial={false}>
@@ -413,7 +412,7 @@ export function WrappedModal({ year, previousYear, onClose }: Props) {
               onClick={prev}
               disabled={index === 0}
               className="w-11 h-11 rounded-full flex items-center justify-center bg-white/10 disabled:opacity-30 enabled:hover:bg-white/20 transition-colors"
-              aria-label="Vorherige Folie"
+              aria-label="Previous slide"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
@@ -426,9 +425,9 @@ export function WrappedModal({ year, previousYear, onClose }: Props) {
                   type="button"
                   onClick={next}
                   className="h-11 pl-5 pr-3.5 rounded-full inline-flex items-center gap-1 bg-white text-black font-semibold hover:bg-white/90 transition-colors"
-                  aria-label="Nächste Folie"
+                  aria-label="Next slide"
                 >
-                  Weiter
+                  Next
                   <ChevronRight className="w-5 h-5" strokeWidth={2.6} />
                 </button>
               ) : (
@@ -437,7 +436,7 @@ export function WrappedModal({ year, previousYear, onClose }: Props) {
                   onClick={onClose}
                   className="h-11 px-5 rounded-full bg-white text-black font-semibold hover:bg-white/90 transition-colors"
                 >
-                  Fertig
+                  Done
                 </button>
               )}
             </div>
@@ -449,9 +448,9 @@ export function WrappedModal({ year, previousYear, onClose }: Props) {
   );
 }
 
-// ─── Bausteine ────────────────────────────────────────────────
+// ─── Building blocks ────────────────────────────────────────────────
 
-/** Die Frage der Folie, in der Akzentfarbe des Covers. */
+/** The slide's question, in the cover's accent color. */
 function Kicker({ children }: { children: ReactNode }) {
   return <p className="text-base font-medium text-[color:var(--accent)] mb-4">{children}</p>;
 }
@@ -505,7 +504,7 @@ function Picture({
   );
 }
 
-/** Kennzahlen nebeneinander: große Zahl, darunter was sie zählt. */
+/** Numbers side by side: a big number, what it counts below. */
 function Stats({
   items,
   className,
@@ -525,7 +524,7 @@ function Stats({
   );
 }
 
-/** Angaben in Worten: kleine Beschriftung, darunter der Wert. */
+/** Facts in words: a small label, the value below. */
 function Facts({
   items,
   className,
@@ -545,22 +544,22 @@ function Facts({
   );
 }
 
-// ─── Folien ───────────────────────────────────────────────────
+// ─── Slides ───────────────────────────────────────────────────
 
 function IntroSlide({ data }: { data: WrappedData }) {
   return (
     <div className="w-full">
       <Reveal>
-        <Kicker>Dein Jahr in Musik</Kicker>
+        <Kicker>Your year in music</Kicker>
       </Reveal>
       <Reveal delay={0.08}>
         <h2 className="text-5xl sm:text-6xl font-bold tracking-[-0.06em] leading-[0.85] tabular-nums -ml-1">
           {data.year}
         </h2>
-        {/* Ältere Exporte der Live-Seite kennen last_day noch nicht */}
+        {/* Guard in case last_day is missing */}
         {data.overview.last_day && (
           <p className="text-lg text-white/70 mt-6 max-w-md">
-            1. Januar bis {longDate(data.overview.last_day).day}. Spotifys Wrapped hört am 15. November auf.
+            January 1 to {longDate(data.overview.last_day).day}. Spotify's Wrapped stops on November 15.
           </p>
         )}
       </Reveal>
@@ -568,7 +567,7 @@ function IntroSlide({ data }: { data: WrappedData }) {
         <Stats
           className="mt-10"
           items={[
-            { label: "Stunden", value: formatNumber(Math.round(data.overview.total_minutes / 60)) },
+            { label: "Hours", value: formatNumber(Math.round(data.overview.total_minutes / 60)) },
             { label: "Streams", value: formatNumber(data.overview.total_plays) },
             { label: "Artists", value: formatNumber(data.overview.unique_artists) },
           ]}
@@ -587,13 +586,13 @@ function FirstSongSlide({ data }: { data: WrappedData }) {
         <Picture src={t.image_url} icon={Music} className="w-56 h-56 md:w-80 md:h-80" />
       </Reveal>
       <Reveal delay={0.1} className="min-w-0">
-        <Kicker>Dein erster Song {data.year}</Kicker>
+        <Kicker>Your first song of {data.year}</Kicker>
         <h2 className="text-2xl md:text-3xl font-bold tracking-tight leading-[1.05] break-words">
           {t.track_name}
         </h2>
         <p className="text-lg text-white/70 mt-2">{t.artist_name}</p>
         <p className="text-base text-white/60 mt-5 tabular-nums">
-          {date.day}, {t.ts.slice(11, 16)} Uhr
+          {date.day} at {t.ts.slice(11, 16)}
         </p>
       </Reveal>
     </div>
@@ -615,23 +614,23 @@ function TimeSlide({ data, prev }: { data: WrappedData; prev: WrappedData | null
   return (
     <div className="w-full max-w-3xl">
       <Reveal>
-        <Kicker>Deine Hörzeit</Kicker>
+        <Kicker>Your listening time</Kicker>
       </Reveal>
       <Reveal delay={0.08}>
         <h2 className="text-4xl md:text-5xl font-bold tracking-[-0.05em] leading-none tabular-nums">
           {formatNumber(data.overview.total_minutes)}
         </h2>
-        <p className="text-xl md:text-2xl font-semibold tracking-tight mt-2">Minuten Musik</p>
+        <p className="text-xl md:text-2xl font-semibold tracking-tight mt-2">minutes of music</p>
         <p className="text-lg text-white/70 mt-3">
-          {formatNumber(hours)} Stunden an {data.overview.active_days} Tagen
+          {formatNumber(hours)} hours over {data.overview.active_days} days
         </p>
         <p className="text-base text-white/60 mt-1">
-          Im Schnitt {duration(minutesPerDay(data.overview))} pro Tag
-          {prev && `, ${prev.year} waren es ${duration(minutesPerDay(prev.overview))}`}.
+          On average {duration(minutesPerDay(data.overview))} a day
+          {prev && `, compared with ${duration(minutesPerDay(prev.overview))} in ${prev.year}`}.
         </p>
       </Reveal>
 
-      {/* Monate: der stärkste in der Akzentfarbe, der Rest tritt zurück */}
+      {/* Months: the biggest in the accent color, the rest fade back */}
       <Reveal delay={0.22} className="mt-10">
         <div className="flex items-end justify-between gap-1.5 h-28" aria-hidden>
           {byMonth.map((minutes, i) => (
@@ -654,13 +653,13 @@ function TimeSlide({ data, prev }: { data: WrappedData; prev: WrappedData | null
           ))}
         </div>
         <p className="text-base text-white/70 mt-5">
-          Dein stärkster Monat war <span className="text-white font-medium">{MONTHS_LONG[top]}</span> mit{" "}
-          {formatNumber(Math.round(max / 60))} Stunden.
+          Your biggest month was <span className="text-white font-medium">{MONTHS_LONG[top]}</span> with{" "}
+          {formatNumber(Math.round(max / 60))} hours.
           {missing > 0 && (
             <>
               {" "}
-              Spotify zählt nur bis 15. November und kommt auf {formatNumber(data.overview.spotify_minutes)},
-              dort fehlen <span className="text-white font-medium">{formatNumber(missing)} Minuten</span>.
+              Spotify stops counting on November 15 and lands at {formatNumber(data.overview.spotify_minutes)},
+              so it misses <span className="text-white font-medium">{formatNumber(missing)} minutes</span>.
             </>
           )}
         </p>
@@ -669,13 +668,13 @@ function TimeSlide({ data, prev }: { data: WrappedData; prev: WrappedData | null
   );
 }
 
-/** "2025 auf Platz 5" — wo der Top-Artist im Vorjahr stand. */
+/** "#5 in 2025": where the top artist ranked the year before. */
 function lastYearRank(name: string, prev: WrappedData | null): string | null {
   if (!prev || prev.topArtists.length === 0) return null;
   const rank = prev.topArtists.findIndex((a) => a.artist_name === name);
-  if (rank === 0) return `Auch ${prev.year} deine Nummer 1`;
-  if (rank > 0) return `${prev.year} auf Platz ${rank + 1}`;
-  return `${prev.year} noch nicht in deinen Top ${prev.topArtists.length}`;
+  if (rank === 0) return `Your number 1 in ${prev.year} too`;
+  if (rank > 0) return `#${rank + 1} in ${prev.year}`;
+  return `Not in your top ${prev.topArtists.length} in ${prev.year}`;
 }
 
 function ArtistSlide({ data, prev }: { data: WrappedData; prev: WrappedData | null }) {
@@ -685,7 +684,7 @@ function ArtistSlide({ data, prev }: { data: WrappedData; prev: WrappedData | nu
     <div className="w-full grid lg:grid-cols-[minmax(0,1fr)_19rem] gap-10 lg:gap-16 items-center">
       <div className="min-w-0">
         <Reveal>
-          <Kicker>Dein Top-Artist</Kicker>
+          <Kicker>Your top artist</Kicker>
         </Reveal>
         <Reveal delay={0.08} className="flex flex-col sm:flex-row sm:items-center gap-6">
           <Picture src={top.image_url} icon={User} className="w-40 h-40 md:w-52 md:h-52" />
@@ -694,21 +693,21 @@ function ArtistSlide({ data, prev }: { data: WrappedData; prev: WrappedData | nu
               {top.artist_name}
             </h2>
             <p className="text-lg text-white/70 mt-3">
-              {formatNumber(top.plays)} Streams · {formatNumber(Math.round(top.minutes / 60))} Stunden
+              {formatNumber(top.plays)} streams, {formatNumber(Math.round(top.minutes / 60))} hours
             </p>
             {before && <p className="text-base text-white/60 mt-1">{before}</p>}
           </div>
         </Reveal>
-        {/* Ältere Exporte der Live-Seite kennen diese Angaben noch nicht */}
+        {/* Guard in case these facts are missing */}
         {top.first_play && (
           <Reveal delay={0.16}>
             <Facts
               className="mt-8 max-w-xl"
               items={[
-                { label: "Dabei seit", value: monthYear(top.first_play) },
-                { label: "Am meisten gehört", value: top.top_track?.track_name ?? "–" },
-                { label: "Verschiedene Songs", value: formatNumber(top.tracks) },
-                { label: "Tage gehört", value: formatNumber(top.days) },
+                { label: "Listening since", value: monthYear(top.first_play) },
+                { label: "Most played", value: top.top_track?.track_name ?? "–" },
+                { label: "Different songs", value: formatNumber(top.tracks) },
+                { label: "Days listened", value: formatNumber(top.days) },
               ]}
             />
           </Reveal>
@@ -725,7 +724,7 @@ function ArtistSlide({ data, prev }: { data: WrappedData; prev: WrappedData | nu
                 <div className="min-w-0 flex-1">
                   <div className="font-medium truncate">{a.artist_name}</div>
                   <div className="text-sm text-white/60 tabular-nums truncate">
-                    {formatNumber(a.plays)} Streams{a.first_play && ` · seit ${a.first_play.slice(0, 4)}`}
+                    {formatNumber(a.plays)} streams{a.first_play && `, since ${a.first_play.slice(0, 4)}`}
                   </div>
                 </div>
               </li>
@@ -740,13 +739,13 @@ function ArtistSlide({ data, prev }: { data: WrappedData; prev: WrappedData | nu
 function TracksSlide({ data }: { data: WrappedData }) {
   return (
     <div className="w-full grid lg:grid-cols-[auto_minmax(0,1fr)] gap-10 lg:gap-14 items-center">
-      {/* Am Desktop steht das Cover von Platz 1 groß daneben */}
+      {/* On desktop, the #1 cover sits large beside the list */}
       <Reveal className="hidden lg:block">
         <Picture src={data.topTracks[0].image_url} icon={Music} className="w-72 h-72" />
       </Reveal>
       <div className="min-w-0">
         <Reveal>
-          <Kicker>Deine Top-Songs</Kicker>
+          <Kicker>Your top songs</Kicker>
         </Reveal>
         <ol className="divide-y divide-white/10">
           {data.topTracks.map((t, i) => (
@@ -759,10 +758,10 @@ function TracksSlide({ data }: { data: WrappedData }) {
                   {t.artist_name}
                   {t.first_play && (
                     <span className="text-white/60">
-                      {" · "}
+                      {", "}
                       {t.first_play.startsWith(String(data.year))
-                        ? `neu im ${MONTHS_LONG[Number(t.first_play.slice(5, 7)) - 1]}`
-                        : `seit ${monthYear(t.first_play)}`}
+                        ? `new in ${MONTHS_LONG[Number(t.first_play.slice(5, 7)) - 1]}`
+                        : `since ${monthYear(t.first_play)}`}
                     </span>
                   )}
                 </div>
@@ -786,9 +785,9 @@ function SoundSlide({ data }: { data: WrappedData }) {
         <div>
           <Reveal>
             <Kicker>
-              Dein Sound
+              Your sound
               {data.genreCount > data.topGenres.length && (
-                <span className="text-white/60 font-normal"> · {formatNumber(data.genreCount)} Genres</span>
+                <span className="text-white/60 font-normal">, {formatNumber(data.genreCount)} genres in all</span>
               )}
             </Kicker>
           </Reveal>
@@ -813,7 +812,7 @@ function SoundSlide({ data }: { data: WrappedData }) {
       {data.topAlbums.length > 0 && (
         <div className="min-w-0">
           <Reveal delay={0.1}>
-            <Kicker>Deine Top-Alben</Kicker>
+            <Kicker>Your top albums</Kicker>
           </Reveal>
           <ol className="divide-y divide-white/10">
             {data.topAlbums.map((a, i) => (
@@ -841,17 +840,17 @@ function EraSlide({ data }: { data: WrappedData }) {
   return (
     <div className="w-full max-w-2xl">
       <Reveal>
-        <Kicker>Deine Ära</Kicker>
+        <Kicker>Your era</Kicker>
       </Reveal>
       <Reveal delay={0.08}>
         <h2 className="text-4xl md:text-5xl font-bold tracking-[-0.05em] leading-none tabular-nums">
           {era.from}–{String(era.to).slice(2)}
         </h2>
         <p className="text-lg text-white/70 mt-6">
-          {era.share} % deiner Streams sind Songs, die in diesen fünf Jahren erschienen sind.
+          {era.share}% of your streams are songs released in these five years.
         </p>
         <p className="text-base text-white/60 mt-2">
-          Aus {data.year} selbst stammen {era.current_share} %.
+          {era.current_share}% are from {data.year} itself.
         </p>
       </Reveal>
     </div>
@@ -863,19 +862,19 @@ function AgeSlide({ data }: { data: WrappedData }) {
   return (
     <div className="w-full max-w-2xl">
       <Reveal>
-        <Kicker>Dein Musik-Alter</Kicker>
+        <Kicker>Your listening age</Kicker>
       </Reveal>
       <Reveal delay={0.08}>
         <h2 className="text-5xl sm:text-6xl font-bold tracking-[-0.06em] leading-[0.85] tabular-nums -ml-1">
           {a.age}
         </h2>
         <p className="text-lg text-white/70 mt-6">
-          Musik von {a.from} bis {a.to} hörst du {a.factor.toLocaleString("de-DE")}-mal so oft wie üblich,
-          als wärst du damals 15 gewesen.
+          Music from {a.from} to {a.to} plays {a.factor.toLocaleString("en-US")} times as often as usual
+          for you, as if you were 15 back then.
         </p>
         <p className="text-sm text-white/60 mt-4 max-w-md">
-          Spotify vergleicht mit Gleichaltrigen. Hier ist der Maßstab, dass Songs mit den Jahren
-          seltener laufen, deshalb ist es eine Annäherung.
+          Spotify compares you with people your age. Here the yardstick is that songs play less as
+          they get older, so this is an estimate.
         </p>
       </Reveal>
     </div>
@@ -888,12 +887,12 @@ function DaySlide({ data }: { data: WrappedData }) {
   return (
     <div className="w-full max-w-2xl">
       <Reveal>
-        <Kicker>Dein stärkster Tag</Kicker>
+        <Kicker>Your biggest day</Kicker>
       </Reveal>
       <Reveal delay={0.08}>
         <h2 className="text-4xl md:text-5xl font-bold tracking-[-0.045em] leading-none">{date.day}</h2>
         <p className="text-lg text-white/70 mt-5">
-          {formatNumber(day.plays)} Streams in {duration(day.minutes)}
+          {formatNumber(day.plays)} streams in {duration(day.minutes)}
         </p>
       </Reveal>
       {data.topHour && (
@@ -901,8 +900,8 @@ function DaySlide({ data }: { data: WrappedData }) {
           <Stats
             className="mt-10 pt-8 border-t border-white/10"
             items={[
-              { label: "Deine stärkste Stunde", value: `${String(data.topHour.hour).padStart(2, "0")}:00 Uhr` },
-              { label: "Streams in dieser Stunde, übers Jahr", value: formatNumber(data.topHour.plays) },
+              { label: "Your peak hour", value: `${String(data.topHour.hour).padStart(2, "0")}:00` },
+              { label: "Streams in that hour, across the year", value: formatNumber(data.topHour.plays) },
             ]}
           />
         </Reveal>
@@ -917,13 +916,13 @@ function DiscoverySlide({ data }: { data: WrappedData }) {
     return (
       <div className="w-full max-w-2xl">
         <Reveal>
-          <Kicker>Vielfalt</Kicker>
+          <Kicker>Variety</Kicker>
         </Reveal>
         <Reveal delay={0.08}>
           <h2 className="text-4xl md:text-5xl font-bold tracking-[-0.05em] leading-none tabular-nums">
             {formatNumber(data.overview.unique_artists)}
           </h2>
-          <p className="text-xl md:text-2xl font-semibold tracking-tight mt-2">verschiedene Artists</p>
+          <p className="text-xl md:text-2xl font-semibold tracking-tight mt-2">different artists</p>
         </Reveal>
       </div>
     );
@@ -935,12 +934,12 @@ function DiscoverySlide({ data }: { data: WrappedData }) {
         <Picture src={d.image_url} icon={User} className="w-56 h-56 md:w-80 md:h-80" />
       </Reveal>
       <Reveal delay={0.1} className="min-w-0">
-        <Kicker>Deine Entdeckung des Jahres</Kicker>
+        <Kicker>Your discovery of the year</Kicker>
         <h2 className="text-2xl md:text-3xl font-bold tracking-tight leading-[1.02] break-words">
           {d.artist_name}
         </h2>
         <p className="text-lg text-white/70 mt-4">
-          Zum ersten Mal gehört am {date.day}, seitdem {formatNumber(d.plays)} Streams.
+          First played on {date.day}, {formatNumber(d.plays)} streams since.
         </p>
       </Reveal>
     </div>
@@ -984,8 +983,8 @@ function OutroSlide({ data }: { data: WrappedData }) {
   return (
     <div className="w-full max-w-3xl">
       <Reveal>
-        <Kicker>Zusammengefasst</Kicker>
-        <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Das war {data.year}</h2>
+        <Kicker>In short</Kicker>
+        <h2 className="text-2xl md:text-3xl font-bold tracking-tight">That was {data.year}</h2>
       </Reveal>
       <Reveal delay={0.12}>
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-6 mt-9">
@@ -993,7 +992,7 @@ function OutroSlide({ data }: { data: WrappedData }) {
             <div className="flex items-center gap-4 min-w-0">
               <Picture src={artist.image_url} icon={User} className="w-14 h-14 !rounded-md" />
               <div className="min-w-0">
-                <dt className="text-sm text-white/60">Top-Artist</dt>
+                <dt className="text-sm text-white/60">Top artist</dt>
                 <dd className="text-lg font-semibold tracking-tight truncate">{artist.artist_name}</dd>
               </div>
             </div>
@@ -1002,19 +1001,19 @@ function OutroSlide({ data }: { data: WrappedData }) {
             <div className="flex items-center gap-4 min-w-0">
               <Picture src={track.image_url} icon={Music} className="w-14 h-14 !rounded-md" />
               <div className="min-w-0">
-                <dt className="text-sm text-white/60">Top-Song</dt>
+                <dt className="text-sm text-white/60">Top song</dt>
                 <dd className="text-lg font-semibold tracking-tight truncate">{track.track_name}</dd>
               </div>
             </div>
           )}
           <div>
-            <dt className="text-sm text-white/60">Hörzeit</dt>
+            <dt className="text-sm text-white/60">Listening time</dt>
             <dd className="text-xl md:text-2xl font-bold tracking-tight tabular-nums">
-              {formatNumber(Math.round(data.overview.total_minutes / 60))} Stunden
+              {formatNumber(Math.round(data.overview.total_minutes / 60))} hours
             </dd>
           </div>
           <div>
-            <dt className="text-sm text-white/60">Verschiedene Songs</dt>
+            <dt className="text-sm text-white/60">Different songs</dt>
             <dd className="text-xl md:text-2xl font-bold tracking-tight tabular-nums">
               {formatNumber(data.overview.unique_tracks)}
             </dd>
@@ -1030,10 +1029,10 @@ function OutroSlide({ data }: { data: WrappedData }) {
         >
           <Download className="w-4 h-4" />
           {saving === "busy"
-            ? "Poster wird erstellt"
+            ? "Making your poster"
             : saving === "failed"
-              ? "Hat nicht geklappt, nochmal versuchen"
-              : "Als Poster speichern"}
+              ? "That didn't work, try again"
+              : "Save as poster"}
         </button>
       </Reveal>
     </div>

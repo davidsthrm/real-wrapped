@@ -1,8 +1,8 @@
 import { ImageResponse } from "next/og";
 import { LOGO_BARS, barShare } from "@/components/Logo";
 
-// Homescreen-Icon für iPhone, iPad und Mac. iOS rundet die Ecken selbst ab,
-// deshalb ist die Fläche randlos und deckend.
+// Home screen icon for iPhone, iPad and Mac. iOS rounds the corners itself,
+// so the tile is borderless and opaque.
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 

@@ -13,7 +13,7 @@ interface TimelineEntry {
   unique_artists: number;
 }
 
-const MONTHS = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** "2024-07" → "Jul 2024" */
 function monthLabel(key: string): string {
@@ -35,13 +35,13 @@ export function TimelineChart() {
     return <div className="glass-card h-[400px] animate-pulse" />;
   }
 
-  // Eine Achsenbeschriftung pro Jahr (am Januar), statt jeden Monat zu beschriften
+  // One axis label per year (at January) instead of labeling every month
   const yearTicks = data.filter((d) => d.month.endsWith("-01")).map((d) => d.month);
 
   return (
     <div className="glass-card p-6">
-      <SectionTitle subtitle="Stunden pro Monat">
-        Hörzeit über die Jahre
+      <SectionTitle subtitle="Hours per month">
+        Listening time over the years
       </SectionTitle>
       <div className="h-80">
         <ResponsiveContainer width="100%" height="100%">
@@ -64,7 +64,7 @@ export function TimelineChart() {
               {...tooltipProps}
               cursor={{ stroke: "rgba(255,255,255,0.25)", strokeWidth: 1 }}
               labelFormatter={(m: string) => monthLabel(m)}
-              formatter={(value: number) => [`${value} h`, "Hörzeit"]}
+              formatter={(value: number) => [`${value} h`, "Listening time"]}
             />
             <Area
               type="monotone"

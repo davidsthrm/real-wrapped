@@ -5,10 +5,10 @@ import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 
 interface Props {
-  /** Wenn diese Detail-Page von einem Ranking aus erreicht wurde, ist das die Ranking-URL. */
+  /** If this detail page was reached from a ranking, this is the ranking's URL. */
   rankingHref: string;
   rankingLabel: string;
-  /** Ziel steht fest (z. B. Track wurde von einer Artist-Seite aus geöffnet). */
+  /** Fixed target (e.g. the track was opened from an artist page). */
   always?: boolean;
 }
 
@@ -22,7 +22,7 @@ export function BackNavigation({ rankingHref, rankingLabel, always = false }: Pr
   const showRanking = always || cameFromRanking;
 
   const href = showRanking ? rankingHref : "/";
-  const label = showRanking ? rankingLabel : "Übersicht";
+  const label = showRanking ? rankingLabel : "Overview";
 
   return (
     <Link

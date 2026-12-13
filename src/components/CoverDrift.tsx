@@ -11,11 +11,12 @@ export interface DriftItem {
 }
 
 /**
- * Cover, die langsam durchlaufen: senkrecht in Spalten (Startseite, Artist)
- * oder waagerecht in Bahnen (Ranglisten). Nachbarn laufen gegeneinander,
- * Hover hält alles an, jedes Cover führt zu seiner Seite. Die Liste läuft
- * doppelt, damit die Schleife nahtlos ist; die zweite Kopie ist für
- * Screenreader und Tastatur unsichtbar. Bei reduzierter Bewegung steht alles.
+ * Covers that drift slowly: vertically in columns (home, artist) or
+ * horizontally in lanes (rankings). Neighbors move in opposite directions,
+ * hover pauses everything, each cover links to its page. The list runs
+ * twice so the loop is seamless; the second copy is hidden from screen
+ * readers and keyboard. With reduced motion everything stands still.
+ * Covers are unknown in this version, so callers usually pass no items.
  */
 export function CoverDrift({
   items,
@@ -24,10 +25,10 @@ export function CoverDrift({
   label,
   className,
   coverClassName,
-  /** Sekunden pro Cover und Durchlauf */
+  /** Seconds per cover and pass */
   pace = 4,
-  /** Jede Bahn auf mindestens so viele Cover auffüllen (wiederholt), damit eine
-   *  Kopie breiter ist als der Streifen und beim Umlauf keine Lücke klafft */
+  /** Pad every lane to at least this many covers (repeated), so one copy is
+   *  wider than the strip and the loop shows no gap */
   minPerLane = 0,
 }: {
   items: DriftItem[];
@@ -41,7 +42,7 @@ export function CoverDrift({
 }) {
   const groups = Array.from({ length: lanes }, (_, l) => {
     const g = items.filter((_, i) => i % lanes === l);
-    // um eine Stelle versetzt wiederholen, damit gleiche Cover nicht nebeneinander landen
+    // repeat offset by one so the same cover never lands next to itself
     const out = [...g];
     for (let i = 0; g.length && out.length < minPerLane; i++) out.push(g[(i + 1) % g.length]);
     return out;
@@ -92,7 +93,7 @@ export function CoverDrift({
   );
 }
 
-/** Die ersten n Zeilen mit Bild als Cover; gleiche Bilder (Songs eines Albums) nur einmal */
+/** The first n rows with an image as covers; identical images (songs of one album) only once */
 export function topCovers<T>(rows: T[], toItem: (row: T) => Omit<DriftItem, "image"> & { image: string | null }, n = 24): DriftItem[] {
   const seen = new Set<string>();
   const out: DriftItem[] = [];

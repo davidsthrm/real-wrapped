@@ -3,8 +3,8 @@ import { query } from "@/lib/db";
 import { listeningAge } from "@/lib/listeningAge";
 
 /**
- * Jahresrückblick. Bilder kommen aus den beim Import gecachten
- * Spotify-Metadaten, es ist also kein Login nötig.
+ * Year review. Images, genres and release years come from the metadata
+ * tables, which are empty in this version, so those parts come back empty.
  */
 export async function GET(req: NextRequest) {
   const year = parseInt(
@@ -15,11 +15,11 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "invalid_year" }, { status: 400 });
   }
 
-  // Gezählt wird wie bei Spotify: ein Stream ab 30 Sekunden. Die Hörzeit dagegen
-  // umfasst jede gespielte Minute — aber über das ganze Jahr, nicht nur bis Mitte November.
+  // Streams count like Spotify's: 30 seconds or more. Listening time counts every
+  // minute played, over the whole year, not just until mid-November.
   const allOfYear = `EXTRACT(YEAR FROM s.ts) = ${year}`;
   const inYear = `${allOfYear} AND s.ms_played >= 30000`;
-  /** Spotifys Wrapped-Zeitraum endet am 15. November */
+  /** Spotify's Wrapped period ends on November 15 */
   const spotifyCutoff = `${year}-11-16`;
 
   const [overview] = await query<{
@@ -162,7 +162,7 @@ export async function GET(req: NextRequest) {
     ORDER BY month
   `);
 
-  // Entdeckung des Jahres: in diesem Jahr zum ersten Mal gehört, am häufigsten gespielt
+  // Discovery of the year: first heard this year, most played
   const [firstDiscovery] = await query<{
     artist_name: string;
     first_play: string;
@@ -189,7 +189,7 @@ export async function GET(req: NextRequest) {
     LIMIT 1
   `);
 
-  // Wie viele Genres insgesamt
+  // How many genres in total
   const [genreCount] = await query<{ genres: number }>(`
     WITH artist_genres AS (
       SELECT name, UNNEST(genres) AS genre FROM artists
@@ -200,7 +200,7 @@ export async function GET(req: NextRequest) {
     WHERE ${inYear}
   `);
 
-  // Der erste Song des Jahres
+  // The first song of the year
   const [introTrack] = await query<{
     track_name: string;
     artist_name: string;
@@ -216,7 +216,7 @@ export async function GET(req: NextRequest) {
     LIMIT 1
   `);
 
-  // Karten der Top-Artists: seit wann, Lieblingssong, wie viele Songs, an wie vielen Tagen
+  // Top artist cards: since when, favorite song, how many songs, on how many days
   const artistCards = await Promise.all(
     topArtists.map(async (a) => {
       const name = a.artist_name.replace(/'/g, "''");
@@ -240,7 +240,7 @@ export async function GET(req: NextRequest) {
     }),
   );
 
-  // Deine Ära: die fünf Erscheinungsjahre, aus denen am meisten lief
+  // Your era: the five release years you played the most
   const byRelease = await query<{ release_year: number; plays: number; tracks: number }>(`
     SELECT
       TRY_CAST(LEFT(m.release_date, 4) AS INTEGER) AS release_year,

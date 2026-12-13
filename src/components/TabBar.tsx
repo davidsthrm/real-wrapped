@@ -7,11 +7,11 @@ import { NAV, areaOf } from "@/lib/nav";
 import { openPalette } from "./CommandPalette";
 
 /**
- * Tab-Bar auf dem Handy, wie in iOS: schwebt knapp über dem Home-Balken,
- * daneben die Suche als eigener runder Knopf. Darunter läuft der Inhalt in
- * einen dunklen Boden aus, damit die Leiste nicht mitten im Inhalt hängt.
- * Sie zeigt die Seiten des Bereichs, der oben im Umschalter gewählt ist. Auch auf dem iPad im Hochformat; ab
- * 1024 px (iPad quer, Mac) übernimmt die Toolbar.
+ * Phone tab bar, like iOS: floats just above the home indicator, with search
+ * as its own round button next to it. Below it the content fades into a dark
+ * floor so the bar doesn't hang in the middle of the content.
+ * It shows the pages of the area chosen in the top switch. Also used on iPad
+ * in portrait; from 1024 px (iPad landscape, Mac) the toolbar takes over.
  */
 export function TabBar() {
   const pathname = usePathname();
@@ -21,7 +21,7 @@ export function TabBar() {
     <>
       <div aria-hidden className="tab-scrim lg:hidden fixed inset-x-0 bottom-0 z-30 pointer-events-none" />
       <nav
-        aria-label="Bereiche"
+        aria-label="Sections"
         className="lg:hidden fixed inset-x-0 bottom-[var(--tab-bottom)] z-40 px-3 flex items-center justify-center gap-2 pointer-events-none"
       >
         <ul className="glass-pill glass-bar pointer-events-auto flex-1 md:flex-none md:w-[440px] h-[62px] p-1 flex items-stretch">
@@ -50,7 +50,7 @@ export function TabBar() {
           type="button"
           onClick={openPalette}
           className="glass-pill glass-bar pointer-events-auto w-[62px] h-[62px] flex-shrink-0 flex items-center justify-center text-white/80 active:bg-white/[0.12]"
-          aria-label="Suchen"
+          aria-label="Search"
         >
           <Search className="w-[22px] h-[22px]" strokeWidth={2} />
         </button>

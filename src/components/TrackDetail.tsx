@@ -17,7 +17,7 @@ import { apiFetch } from "@/lib/local-api";
 interface TrackData {
   track_id: string;
   isNew: boolean;
-  /** Beim Import gecachte Spotify-Daten */
+  /** Track metadata; unknown in this version, so it stays empty */
   meta?: {
     image_url: string | null;
     duration_ms: number | null;
@@ -41,24 +41,13 @@ interface TrackData {
   ranking: { rank: number; total_tracks: number; percentile: number } | null;
   artistRanking: { rank: number; total_tracks: number } | null;
   byYear: Array<{ year: number; plays: number }>;
-  /** weekday: 0 = Sonntag … 6 = Samstag */
+  /** weekday: 0 = Sunday … 6 = Saturday */
   heatmap: Array<{ weekday: number; hour: number; plays: number }>;
   longestStreak: number;
   peakYear: { year: number; plays: number } | null;
 }
 
-interface LiveTrackInfo {
-  image: string | null;
-  album: string | null;
-  album_id?: string | null;
-  duration_ms: number | null;
-  popularity: number | null;
-  release_date: string | null;
-  name?: string | null;
-  artist?: string | null;
-}
-
-const DAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 export function TrackDetail({ id }: { id: string }) {
   const searchParams = useSearchParams();
@@ -104,7 +93,7 @@ export function TrackDetail({ id }: { id: string }) {
   const ar = data.artistRanking;
   const fromArtist = fromArtistParam ?? lastArtistContext;
 
-  const trackName = ov.track_name ?? "Unbekannter Song";
+  const trackName = ov.track_name ?? "Unknown song";
   const artistName = ov.artist_name ?? null;
   const albumId = ov.album_id ?? null;
   const albumName = ov.album_name ?? null;
@@ -114,7 +103,7 @@ export function TrackDetail({ id }: { id: string }) {
 
   const starts = ov.plays + ov.skip_count;
 
-  // Heatmap auf Montag-zuerst umrechnen
+  // Shift the heatmap so the week starts on Monday
   const cells = new Map<string, number>();
   let cellMax = 0;
   for (const c of data.heatmap ?? []) {
@@ -133,15 +122,15 @@ export function TrackDetail({ id }: { id: string }) {
           rankingLabel={fromAlbumName ?? albumName ?? "Album"}
         />
       ) : (
-        <BackNavigation rankingHref="/stats/tracks" rankingLabel="Alle Songs" />
+        <BackNavigation rankingHref="/stats/tracks" rankingLabel="All songs" />
       )}
 
 
       {data.isNew && (
         <NotPlayedNotice>
           {ov.skip_count > 0
-            ? `Du hast diesen Song ${ov.skip_count}× gestartet, aber nie länger als 30 Sekunden gehört.`
-            : "Du hast diesen Song noch nie gehört."}
+            ? `You started this song ${ov.skip_count} ${ov.skip_count === 1 ? "time" : "times"} but never played it for more than 30 seconds.`
+            : "You've never played this song."}
         </NotPlayedNotice>
       )}
 
@@ -185,23 +174,23 @@ export function TrackDetail({ id }: { id: string }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {r && (
               <RankCard
-                label="All-Time-Ranking"
+                label="All-time ranking"
                 rank={r.rank}
                 total={r.total_tracks}
-                unit="Songs"
+                unit="songs"
                 percentile={r.percentile}
               />
             )}
             {ar && artistName && (
               <RankCard
-                label={`Bei ${artistName}`}
+                label={`By ${artistName}`}
                 rank={ar.rank}
                 total={ar.total_tracks}
-                unit="Songs"
+                unit="songs"
                 note={
                   ar.rank === 1
-                    ? `Dein meistgehörter Song von ${artistName}.`
-                    : `Einer deiner Top ${ar.rank} von ${artistName}.`
+                    ? `Your most played song by ${artistName}.`
+                    : `One of your top ${ar.rank} by ${artistName}.`
                 }
               />
             )}
@@ -209,38 +198,38 @@ export function TrackDetail({ id }: { id: string }) {
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <StatTile index={0} label="Streams" value={formatNumber(ov.plays)} />
-            <StatTile index={1} label="Hörzeit" value={formatDuration(ov.minutes)} />
+            <StatTile index={1} label="Listening time" value={formatDuration(ov.minutes)} />
             <StatTile
               index={2}
-              label="Ø gehört"
+              label="Avg. played"
               value={ov.avg_completion != null ? `${Math.round(ov.avg_completion)}%` : "–"}
-              sublabel="der Songlänge pro Stream"
+              sublabel="of the song per stream"
             />
-            <StatTile index={3} label="Tage mit diesem Song" value={formatNumber(ov.unique_days)} />
+            <StatTile index={3} label="Days with this song" value={formatNumber(ov.unique_days)} />
           </div>
 
           {ov.first_play && ov.last_play && (
             <div className="glass-card p-6">
-              <SectionTitle>Chronik</SectionTitle>
+              <SectionTitle>History</SectionTitle>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-x-5 gap-y-6">
-                <Fact label="Erstes Mal">{formatDate(ov.first_play)}</Fact>
-                <Fact label="Zuletzt">{formatDate(ov.last_play)}</Fact>
-                <Fact label="Längste Streak">
-                  {data.longestStreak} {data.longestStreak === 1 ? "Tag" : "Tage"} in Folge
+                <Fact label="First played">{formatDate(ov.first_play)}</Fact>
+                <Fact label="Last played">{formatDate(ov.last_play)}</Fact>
+                <Fact label="Longest streak">
+                  {data.longestStreak} {data.longestStreak === 1 ? "day" : "days"} in a row
                 </Fact>
                 {data.peakYear && (
-                  <Fact label="Peak-Jahr">
-                    {data.peakYear.year} · {formatNumber(data.peakYear.plays)} Streams
+                  <Fact label="Peak year">
+                    {data.peakYear.year}, {formatNumber(data.peakYear.plays)} streams
                   </Fact>
                 )}
-                <Fact label="Im Shuffle">
+                <Fact label="On shuffle">
                   {ov.plays > 0 ? Math.round((ov.shuffle_count / ov.plays) * 100) : 0}%
                 </Fact>
-                <Fact label="Skip-Rate">
+                <Fact label="Skip rate">
                   {starts > 0 ? Math.round((ov.skip_count / starts) * 100) : 0}%
                   <span className="text-base text-night-light font-normal">
                     {" "}
-                    · {formatNumber(ov.skip_count)} von {formatNumber(starts)}
+                    ({formatNumber(ov.skip_count)} of {formatNumber(starts)})
                   </span>
                 </Fact>
               </div>
@@ -251,7 +240,7 @@ export function TrackDetail({ id }: { id: string }) {
             {data.byYear.length > 0 && (
               <div className="glass-card p-6">
                 <SectionTitle subtitle="Streams">
-                  Pro Jahr
+                  By year
                 </SectionTitle>
                 <div className="h-56">
                   <ResponsiveContainer width="100%" height="100%">
@@ -269,8 +258,8 @@ export function TrackDetail({ id }: { id: string }) {
 
             {cellMax > 0 && (
               <div className="glass-card p-6">
-                <SectionTitle subtitle="Streams pro Wochentag und Stunde">
-                  Wann hörst du diesen Song?
+                <SectionTitle subtitle="Streams by day and hour">
+                  When do you play this song?
                 </SectionTitle>
                 <div className="overflow-x-auto no-scrollbar">
                   <div className="min-w-[420px]">
@@ -295,7 +284,7 @@ export function TrackDetail({ id }: { id: string }) {
                               key={h}
                               className="aspect-square rounded-sm"
                               style={{ backgroundColor: heat(plays / cellMax) }}
-                              title={`${day} ${h}:00 · ${plays} ${plays === 1 ? "Stream" : "Streams"}`}
+                              title={`${day} ${h}:00, ${plays} ${plays === 1 ? "stream" : "streams"}`}
                             />
                           );
                         })}
@@ -311,16 +300,16 @@ export function TrackDetail({ id }: { id: string }) {
 
       {(durationMs || popularity != null || releaseDate) && (
         <div className="glass-card p-6">
-          <SectionTitle>Über diesen Song</SectionTitle>
+          <SectionTitle>About this song</SectionTitle>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-5">
             {durationMs && (
-              <Fact label="Länge">
+              <Fact label="Length">
                 {Math.floor(durationMs / 60000)}:
                 {String(Math.floor((durationMs % 60000) / 1000)).padStart(2, "0")} min
               </Fact>
             )}
-            {releaseDate && <Fact label="Erschienen">{formatDate(releaseDate)}</Fact>}
-            {popularity != null && <Fact label="Spotify-Popularität">{popularity} / 100</Fact>}
+            {releaseDate && <Fact label="Released">{formatDate(releaseDate)}</Fact>}
+            {popularity != null && <Fact label="Spotify popularity">{popularity} / 100</Fact>}
           </div>
         </div>
       )}

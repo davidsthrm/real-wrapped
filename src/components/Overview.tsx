@@ -5,7 +5,7 @@ import { formatNumber, formatPercent } from "@/lib/utils";
 import { useOverview, type OverviewData } from "@/lib/hooks/useOverview";
 import { AnimatedNumber, Artwork, StatTile } from "./ui";
 
-/** Hörzeit pro Jahr als kleine Säulen. */
+/** Listening time per year as small bars. */
 function YearBars({ data }: { data: OverviewData["by_year"] }) {
   const max = Math.max(1, ...data.map((d) => d.hours));
   return (
@@ -16,7 +16,7 @@ function YearBars({ data }: { data: OverviewData["by_year"] }) {
             key={d.year}
             className="w-6 rounded-t-sm bg-accent"
             style={{ height: `${Math.max((d.hours / max) * 100, 4)}%` }}
-            title={`${d.year}: ${formatNumber(Math.round(d.hours))} Stunden`}
+            title={`${d.year}: ${formatNumber(Math.round(d.hours))} hours`}
           />
         ))}
       </div>
@@ -31,16 +31,16 @@ function YearBars({ data }: { data: OverviewData["by_year"] }) {
   );
 }
 
-const WEEKDAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
-const WEEKDAYS_ADVERB = ["montags", "dienstags", "mittwochs", "donnerstags", "freitags", "samstags", "sonntags"];
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const WEEKDAYS_ADVERB = ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"];
 
-/** Der Wochentag mit den meisten Streams, z. B. "dienstags" */
+/** The weekday with the most streams, e.g. "Tuesdays" */
 function topWeekday(data: OverviewData["by_weekday"]) {
   const top = data.reduce((best, d) => (d.plays > best.plays ? d : best), data[0]);
   return top ? WEEKDAYS_ADVERB[top.weekday - 1] : null;
 }
 
-/** Streams pro Wochentag; der stärkste Tag ist hervorgehoben. */
+/** Streams per weekday; the top day is highlighted. */
 function WeekdayBars({ data }: { data: OverviewData["by_weekday"] }) {
   const max = Math.max(1, ...data.map((d) => d.plays));
   return (
@@ -66,7 +66,7 @@ function WeekdayBars({ data }: { data: OverviewData["by_weekday"] }) {
   );
 }
 
-/** Kleines Bild mit ein, zwei Zeilen Text am Fuß einer Kachel. */
+/** Small image with a line or two of text at the foot of a tile. */
 function Pick({
   image,
   icon,
@@ -127,15 +127,15 @@ export function Overview() {
       <StatTile
         index={0}
         className="col-span-2"
-        label="Hörzeit"
+        label="Listening time"
         href="/stats/hours"
         value={
           <>
             <AnimatedNumber value={Math.round(data.total_hours)} />{" "}
-            <span className="text-lg font-medium text-night-light">Stunden</span>
+            <span className="text-lg font-medium text-night-light">hours</span>
           </>
         }
-        sublabel={`${Math.round(data.total_hours / 24)} Tage am Stück`}
+        sublabel={`${Math.round(data.total_hours / 24)} days nonstop`}
       >
         <YearBars data={data.by_year} />
       </StatTile>
@@ -147,8 +147,8 @@ export function Overview() {
         value={<AnimatedNumber value={data.valid_plays} />}
         sublabel={
           topWeekday(data.by_weekday)
-            ? `am meisten ${topWeekday(data.by_weekday)}`
-            : `im Schnitt ${Math.round(data.valid_plays / days)} am Tag`
+            ? `mostly on ${topWeekday(data.by_weekday)}`
+            : `${Math.round(data.valid_plays / days)} a day on average`
         }
       >
         <WeekdayBars data={data.by_weekday} />
@@ -174,7 +174,7 @@ export function Overview() {
               ))}
             </div>
             <div className="text-sm min-w-0 leading-snug">
-              <span className="text-night-light">allen voran </span>
+              <span className="text-night-light">led by </span>
               <span className="font-medium">{topArtist.name}</span>
             </div>
           </div>
@@ -199,7 +199,7 @@ export function Overview() {
 
       <StatTile
         index={4}
-        label="Alben"
+        label="Albums"
         href="/stats/albums"
         value={<AnimatedNumber value={data.unique_albums} />}
       >
@@ -210,10 +210,10 @@ export function Overview() {
 
       <StatTile
         index={5}
-        label="Skip-Rate"
+        label="Skip rate"
         href="/stats/skips"
         value={formatPercent(data.skip_rate)}
-        sublabel="nach unter 30 Sekunden weiter"
+        sublabel="skipped within 30 seconds"
       >
         <Meter value={data.skip_rate} />
       </StatTile>
@@ -223,7 +223,7 @@ export function Overview() {
         label="Shuffle"
         href="/stats/shuffle"
         value={formatPercent(data.shuffle_rate)}
-        sublabel="deiner Streams"
+        sublabel="of your streams"
       >
         <Meter value={data.shuffle_rate} />
       </StatTile>

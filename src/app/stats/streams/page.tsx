@@ -7,7 +7,7 @@ import { StatsListLayout } from "@/components/StatsListLayout";
 
 export default function Page() {
   return (
-    <StatsListLayout title="Stream-Aktivität">
+    <StatsListLayout title="Listening activity">
       <Streaks />
       <Heatmap />
       <TimelineChart />

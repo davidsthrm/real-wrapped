@@ -2,10 +2,10 @@ import { NextResponse, type NextRequest } from "../next-shim";
 import { query } from "@/lib/db";
 
 /**
- * Genre-Verteilung: Plays pro Genre deiner Artists (Genres laut Spotify,
- * beim Import in der artists-Tabelle gecacht). `share` ist der Anteil an
- * allen Plays im Zeitraum — ein Artist kann mehrere Genres haben, die
- * Anteile summieren sich also nicht auf 100.
+ * Genre split: plays per genre of your artists, from the artists table
+ * (empty in this version, so this returns nothing). `share` is the share of
+ * all plays in the period. An artist can have several genres, so the shares
+ * don't add up to 100.
  */
 export async function GET(req: NextRequest) {
   const year = req.nextUrl.searchParams.get("year");

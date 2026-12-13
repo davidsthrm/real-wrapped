@@ -26,9 +26,9 @@ export function AllArtists() {
   return (
     <StatsListLayout
       title="Artists"
-      subtitle={lib.summary(rows.length, "Artists")}
+      subtitle={lib.summary(rows.length, "artists")}
       covers={{
-        label: "Deine meistgehörten Artists",
+        label: "Your most played artists",
         items: topCovers(rows, (a) => ({ key: a.name, href: artistHref(a), image: a.image, label: a.name })),
       }}
     >
@@ -37,7 +37,7 @@ export function AllArtists() {
       <PaginatedRanking
         items={rows}
         loading={!lib.ranking && !lib.failed}
-        searchPlaceholder="Artist suchen…"
+        searchPlaceholder="Search artists…"
         filterFn={filterArtist}
         detailHref={artistHref}
         renderItem={(artist, position) => (
@@ -49,13 +49,13 @@ export function AllArtists() {
             <div className="flex-1 min-w-0">
               <div className="font-medium truncate">{artist.name}</div>
               <div className="text-sm text-night-light">
-                {formatNumber(artist.tracks)} {artist.tracks === 1 ? "Song" : "Songs"}
+                {formatNumber(artist.tracks)} {artist.tracks === 1 ? "song" : "songs"}
               </div>
             </div>
             <div className="text-right text-base flex-shrink-0">
               <div className="font-medium tabular-nums">
                 {formatNumber(artist.plays)}{" "}
-                <span className="text-night-light text-sm font-normal">Streams</span>
+                <span className="text-night-light text-sm font-normal">streams</span>
               </div>
               <div className="text-sm text-night-light tabular-nums">
                 {Math.round(artist.minutes / 60)} h

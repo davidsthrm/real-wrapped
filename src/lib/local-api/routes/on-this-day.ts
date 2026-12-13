@@ -17,15 +17,13 @@ function today(): { month: number; day: number } {
 }
 
 /**
- * Was hast du heute (gleiches Datum) in vergangenen Jahren gehört?
+ * What did you play on this date in past years?
  *
- * Mit ?all=1 kommen alle Tage des Jahres als { "Monat-Tag": items }. Das wird
- * als on-this-day.json exportiert, damit Production jeden Tag das aktuelle
- * Datum zeigt und nicht den Tag des Exports.
+ * With ?all=1 it returns every day of the year as { "month-day": items }.
  */
 export async function GET(req: NextRequest) {
   const { month, day } = today();
-  const date = `${day}.${month}.`;
+  const date = new Date(2000, month - 1, day).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
   const all = req.nextUrl.searchParams.get("all") === "1";
   const dayFilter = all

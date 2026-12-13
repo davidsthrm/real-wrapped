@@ -2,8 +2,8 @@ import { NextResponse } from "../next-shim";
 import { query } from "@/lib/db";
 
 export async function GET() {
-  // Wochentag: 0 = Sonntag, 1 = Montag, ..., 6 = Samstag
-  // Wir mappen auf Mo-So (0=Mo, 6=So) damit es deutsch wirkt
+  // DOW: 0 = Sunday, 1 = Monday, ..., 6 = Saturday
+  // Mapped to Mon-Sun (0 = Mon, 6 = Sun) so the week starts on Monday
   const data = await query<{
     weekday: number;
     hour: number;
@@ -11,7 +11,7 @@ export async function GET() {
     plays: number;
   }>(`
     SELECT
-      (EXTRACT(DOW FROM ts) + 6) % 7 AS weekday,  -- 0 = Mo
+      (EXTRACT(DOW FROM ts) + 6) % 7 AS weekday,  -- 0 = Mon
       EXTRACT(HOUR FROM ts) AS hour,
       ROUND(SUM(ms_played) / 1000.0 / 60, 0) AS minutes,
       COUNT(*) AS plays

@@ -40,7 +40,7 @@ export function TopArtists({ year = "all" }: { year?: string }) {
 
   return (
     <div className="glass-card p-6 flex flex-col">
-      <SectionTitle>Top-Artists</SectionTitle>
+      <SectionTitle>Top artists</SectionTitle>
 
       {!data ? (
         <div className="space-y-2">
@@ -49,10 +49,10 @@ export function TopArtists({ year = "all" }: { year?: string }) {
           ))}
         </div>
       ) : !first ? (
-        <p className="text-night-light text-base py-4">Keine Daten für diesen Zeitraum.</p>
+        <p className="text-night-light text-base py-4">No data for this period.</p>
       ) : (
         <>
-          {/* Platz 1 bekommt mehr Raum */}
+          {/* Number 1 gets more room */}
           <motion.div
             key={first.artist_name}
             initial={{ opacity: 0, y: 8 }}
@@ -70,7 +70,7 @@ export function TopArtists({ year = "all" }: { year?: string }) {
                   {first.artist_name}
                 </div>
                 <div className="text-sm text-night-light tabular-nums mt-0.5">
-                  {formatNumber(first.plays)} Streams · {Math.round(first.hours)} Stunden
+                  {formatNumber(first.plays)} streams, {Math.round(first.hours)} hours
                 </div>
               </div>
               <span className="text-3xl font-bold tracking-tighter text-white/[0.09] pr-2 select-none">
@@ -113,7 +113,7 @@ export function TopArtists({ year = "all" }: { year?: string }) {
             onClick={() => replaceFilters(listFilters)}
             className="mt-auto pt-4 self-start inline-flex items-center gap-1 text-sm text-night-light hover:text-white transition-colors"
           >
-            Alle Artists{listFilters.year ? ` ${listFilters.year}` : ""} <ChevronRight className="w-3.5 h-3.5" />
+            All artists{listFilters.year ? ` ${listFilters.year}` : ""} <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </>
       )}

@@ -7,7 +7,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { cn, formatNumber, formatPercent } from "@/lib/utils";
 import { CoverDrift, type DriftItem } from "./CoverDrift";
 
-/** Abschnittsüberschrift: nur Schrift, optional mit einer Zeile Erklärung. */
+/** Section heading: text only, with an optional one-line explanation. */
 export function SectionTitle({
   children,
   subtitle,
@@ -30,7 +30,7 @@ export function SectionTitle({
   );
 }
 
-/** Zählt beim Einblenden auf den Wert hoch. */
+/** Counts up to the value when it appears. */
 export function AnimatedNumber({
   value,
   format = formatNumber,
@@ -58,7 +58,7 @@ export function AnimatedNumber({
   return <>{format(Math.round(shown))}</>;
 }
 
-/** Kennzahl-Kachel. Mit `href` wird sie zum Link; `children` ist Platz für ein kleines Bild der Zahl. */
+/** Stat tile. With `href` it becomes a link; `children` leaves room for a small chart of the number. */
 export function StatTile({
   label,
   value,
@@ -105,7 +105,7 @@ export function StatTile({
   );
 }
 
-/** „Platz X von Y“ mit Perzentil-Balken. */
+/** "#X of Y" with a percentile bar. */
 export function RankCard({
   label,
   rank,
@@ -137,7 +137,7 @@ export function RankCard({
               {formatNumber(rank)}
             </span>
             <span className="text-base text-night-light">
-              von {formatNumber(total)} {unit}
+              of {formatNumber(total)} {unit}
             </span>
           </div>
         </div>
@@ -145,7 +145,7 @@ export function RankCard({
           <div className="flex-1 md:ml-4 min-w-0">
             <div className="text-sm text-night-light mb-2 flex items-center justify-between gap-3">
               <span>
-                Top {formatPercent(Math.max(100 - percentile, 0.1))} deiner {unit}
+                Top {formatPercent(Math.max(100 - percentile, 0.1))} of your {unit}
               </span>
             </div>
             <div className="meter">
@@ -163,7 +163,7 @@ export function RankCard({
   );
 }
 
-/** Kurzmeldung nach Play/Pause. */
+/** Short status message. */
 export function Toast({ children, local = false }: { children: ReactNode; local?: boolean }) {
   if (!children) return null;
   return (
@@ -176,7 +176,7 @@ export function Toast({ children, local = false }: { children: ReactNode; local?
   );
 }
 
-/** Cover oder Artist-Bild mit Icon-Platzhalter. */
+/** Cover or artist image with an icon placeholder. */
 export function Artwork({
   src,
   alt,
@@ -205,7 +205,7 @@ export function Artwork({
   );
 }
 
-/** Hinweis, wenn etwas noch nie gehört wurde. */
+/** Notice for something you've never played. */
 export function NotPlayedNotice({ children }: { children: ReactNode }) {
   return (
     <motion.div
@@ -217,14 +217,14 @@ export function NotPlayedNotice({ children }: { children: ReactNode }) {
         <Sparkles className="w-5 h-5 text-accent" />
       </span>
       <div>
-        <div className="font-semibold mb-0.5">Noch nicht entdeckt</div>
+        <div className="font-semibold mb-0.5">Not discovered yet</div>
         <div className="text-base text-night-light">{children}</div>
       </div>
     </motion.div>
   );
 }
 
-/** Kopfbereich der Detailseiten: Bild, Titel, Zusatzinfos — eingefärbt vom Bild. */
+/** Header of the detail pages: image, title and extra info, tinted by the image. */
 export function DetailHero({
   image,
   icon: Icon,
@@ -235,12 +235,12 @@ export function DetailHero({
   children,
 }: {
   image: string | null;
-  /** Cover, die rechts im Kopf durchlaufen (z. B. die Alben eines Artists) */
+  /** Covers that scroll on the right of the header (e.g. an artist's albums) */
   wall?: { items: DriftItem[]; label: string };
   icon: LucideIcon;
   eyebrow: string;
   title: string;
-  /** "r,g,b" der dominanten Bildfarbe */
+  /** "r,g,b" of the image's dominant color */
   color: string;
   children?: ReactNode;
 }) {
@@ -305,49 +305,12 @@ export function DetailHero({
   );
 }
 
-/** Beschriftete Angabe in einem Faktenraster. */
+/** Labeled value in a fact grid. */
 export function Fact({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
     <div>
       <div className="label mb-1.5">{label}</div>
       <div className="text-lg font-medium tracking-tight">{children}</div>
     </div>
-  );
-}
-
-/** Das Spotify-Zeichen, als Hinweis, dass ein Link dorthin führt */
-export function SpotifyGlyph({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden>
-      <circle cx="12" cy="12" r="11" fill="currentColor" />
-      <g fill="none" stroke="#000" strokeLinecap="round">
-        <path d="M6.2 9.2c3.9-1.2 8.3-.9 11.6 1" strokeWidth="1.9" />
-        <path d="M6.9 12.5c3.2-.9 6.6-.6 9.4.9" strokeWidth="1.6" />
-        <path d="M7.5 15.6c2.5-.6 5-.4 7.2.7" strokeWidth="1.35" />
-      </g>
-    </svg>
-  );
-}
-
-/**
- * Kleiner runder Link zu einem Song in Spotify. In Listen erscheint er beim
- * Zeigen auf die Zeile (auf Touch-Geräten immer), ein Klick wählt die Zeile nicht aus.
- */
-export function SpotifyLinkButton({ href, label, className }: { href: string; label: string; className?: string }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      onClick={(e) => e.stopPropagation()}
-      aria-label={`${label} in Spotify öffnen`}
-      title="In Spotify öffnen"
-      className={cn(
-        "shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-white/55 hover:text-accent hover:bg-white/[0.08] transition-[color,background-color,opacity]",
-        className,
-      )}
-    >
-      <SpotifyGlyph className="w-4 h-4" />
-    </a>
   );
 }

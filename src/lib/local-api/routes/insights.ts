@@ -1,33 +1,33 @@
 import { NextResponse } from "../next-shim";
 import { query } from "@/lib/db";
 
-const DAYS = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
-const MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni",
-  "Juli", "August", "September", "Oktober", "November", "Dezember"];
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTHS = ["January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December"];
 
 export async function GET() {
-  // Top Wochentag
+  // Top weekday
   const [dow] = await query<{ dow: number; plays: number }>(`
     SELECT EXTRACT(DOW FROM ts)::INTEGER AS dow, COUNT(*) AS plays
     FROM streams WHERE ms_played >= 30000
     GROUP BY dow ORDER BY plays DESC LIMIT 1
   `);
 
-  // Top Stunde
+  // Top hour
   const [hour] = await query<{ hour: number; plays: number }>(`
     SELECT EXTRACT(HOUR FROM ts)::INTEGER AS hour, COUNT(*) AS plays
     FROM streams WHERE ms_played >= 30000
     GROUP BY hour ORDER BY plays DESC LIMIT 1
   `);
 
-  // Top Monat (kalenderübergreifend)
+  // Top month (across all years)
   const [month] = await query<{ month: number; plays: number }>(`
     SELECT EXTRACT(MONTH FROM ts)::INTEGER AS month, COUNT(*) AS plays
     FROM streams WHERE ms_played >= 30000
     GROUP BY month ORDER BY plays DESC LIMIT 1
   `);
 
-  // Längster Track (öfter komplett gehört)
+  // Longest track (played at least 5 times)
   const [longestTrack] = await query<{
     track_name: string;
     artist_name: string;
@@ -44,7 +44,7 @@ export async function GET() {
     ORDER BY avg_min DESC LIMIT 1
   `);
 
-  // Tag mit den meisten Plays
+  // Day with the most plays
   const [busiestDay] = await query<{ day: string; plays: number; minutes: number }>(`
     SELECT
       ts::DATE::VARCHAR AS day,
@@ -54,7 +54,7 @@ export async function GET() {
     GROUP BY day ORDER BY plays DESC LIMIT 1
   `);
 
-  // Most-Skipped Track (mind. 10 Plays)
+  // Most skipped track (at least 10 plays)
   const [mostSkipped] = await query<{
     track_name: string;
     artist_name: string;

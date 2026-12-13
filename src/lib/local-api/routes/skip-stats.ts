@@ -2,8 +2,8 @@ import { NextResponse } from "../next-shim";
 import { query } from "@/lib/db";
 
 /**
- * Skips = Streams, die nach weniger als 30 Sekunden abgebrochen wurden.
- * (Spotifys eigenes `skipped`-Flag fehlt im Export vor 2022 komplett.)
+ * Skips = streams stopped before 30 seconds.
+ * (Spotify's own `skipped` flag is missing from exports before 2022.)
  */
 export async function GET() {
   const topSkipped = await query<{

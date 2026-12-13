@@ -2,8 +2,8 @@ import { NextResponse } from "../next-shim";
 import { query } from "@/lib/db";
 
 /**
- * Jeder Tag mit Musik: Hörminuten, Streams und der meistgehörte Song.
- * Kompakt als Zeilen [datum, minuten, streams, track_id, track, artist, track_streams].
+ * Every day with music: minutes, streams and the most played song.
+ * Compact rows: [date, minutes, streams, track_id, track, artist, track_streams].
  */
 export async function GET() {
   const rows = await query<{

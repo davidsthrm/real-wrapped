@@ -27,7 +27,7 @@ export async function GET() {
     GROUP BY track_uri ORDER BY plays DESC LIMIT 1
   `);
 
-  // Repeat-Champion (selber Track 3+ mal in Folge)
+  // Repeat champion (same track 3+ times in a row)
   const [repeat] = await query<{ track_name: string; artist_name: string; max_streak: number }>(`
     WITH ordered AS (
       SELECT
@@ -60,7 +60,7 @@ export async function GET() {
     LIMIT 1
   `);
 
-  // Songs die nur einmal gehört wurden
+  // Songs played exactly once
   const [oneHit] = await query<{ count: number }>(`
     SELECT COUNT(*) AS count FROM (
       SELECT track_uri FROM streams
@@ -78,7 +78,7 @@ export async function GET() {
     GROUP BY month ORDER BY plays DESC LIMIT 1
   `);
 
-  // Spätester Stream je
+  // Latest stream ever
   const [latest] = await query<{ time: string; track_name: string }>(`
     SELECT
       strftime(ts, '%H:%M') AS time,
@@ -95,8 +95,8 @@ export async function GET() {
   const totalDays = Math.round(total.minutes / 60 / 24);
 
   const MONTHS = [
-    "Januar", "Februar", "März", "April", "Mai", "Juni",
-    "Juli", "August", "September", "Oktober", "November", "Dezember",
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
   ];
   const [activeYear, activeMonthNo] = activeMonth.month.split("-");
   const activeMonthLabel = `${MONTHS[Number(activeMonthNo) - 1]} ${activeYear}`;
@@ -104,28 +104,28 @@ export async function GET() {
   return NextResponse.json({
     facts: [
       {
-        headline: `${totalDays} Tage`,
-        text: `So lange würde es dauern, deine ${totalHours.toLocaleString("de-DE")} Stunden Musik am Stück zu hören.`,
+        headline: `${totalDays} days`,
+        text: `That's how long your ${totalHours.toLocaleString("en-US")} hours of music would take back to back.`,
       },
       {
         headline: `${topAllTime.plays}× ${topAllTime.track_name}`,
-        text: `Dein meistgehörter Song ist von ${topAllTime.artist_name}. Zusammen sind das ${Math.round(topAllTime.minutes / 60)} Stunden.`,
+        text: `Your most played song is by ${topAllTime.artist_name}. That adds up to ${Math.round(topAllTime.minutes / 60)} hours.`,
       },
       repeat && repeat.max_streak >= 3 ? {
-        headline: `${repeat.max_streak}× am Stück`,
-        text: `„${repeat.track_name}“ von ${repeat.artist_name} lief so oft direkt hintereinander.`,
+        headline: `${repeat.max_streak}× in a row`,
+        text: `"${repeat.track_name}" by ${repeat.artist_name} played this many times back to back.`,
       } : null,
       {
-        headline: `${oneHit.count.toLocaleString("de-DE")} Songs`,
-        text: `hast du genau einmal gehört.`,
+        headline: `${oneHit.count.toLocaleString("en-US")} songs`,
+        text: `you played exactly once.`,
       },
       {
         headline: activeMonthLabel,
-        text: `Dein stärkster Monat: ${activeMonth.plays.toLocaleString("de-DE")} Streams.`,
+        text: `Your biggest month: ${activeMonth.plays.toLocaleString("en-US")} streams.`,
       },
       latest ? {
-        headline: `${latest.time} Uhr`,
-        text: `So spät in der Nacht lief bei dir noch Musik.`,
+        headline: latest.time,
+        text: `The latest you've had music on at night.`,
       } : null,
     ].filter(Boolean),
   });

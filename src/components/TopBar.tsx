@@ -9,19 +9,19 @@ import { DataMenu } from "./DataMenu";
 import { openPalette } from "./CommandPalette";
 import { Logo } from "./Logo";
 
-/** Zuletzt besuchte Seite je Bereich: Zurück im Rückblick landest du, wo du warst */
+/** Last visited page per area, so switching back lands you where you were */
 const lastIn: Partial<Record<AreaKey, string>> = {};
 
-/** Rückblick oder Labor. Steht auf jeder Breite oben, die Seiten darunter wechseln mit */
+/** Area switch. Sits at the top on every width; the pages below follow the chosen area */
 function AreaSwitch({ pathname }: { pathname: string }) {
   const current = areaOf(pathname);
   useEffect(() => {
     lastIn[current] = pathname;
   }, [current, pathname]);
-  // One area until the lab is back: no switch needed
+  // Only one area: no switch needed
   if (AREAS.length < 2) return null;
   return (
-    <div role="group" aria-label="Bereich" className="flex-shrink-0 h-9 p-0.5 rounded-full bg-white/[0.06] flex items-stretch">
+    <div role="group" aria-label="Area" className="flex-shrink-0 h-9 p-0.5 rounded-full bg-white/[0.06] flex items-stretch">
       {AREAS.map((area) => {
         const on = area.key === current;
         return (
@@ -42,15 +42,15 @@ function AreaSwitch({ pathname }: { pathname: string }) {
 }
 
 /**
- * Schwebende Glas-Toolbar, wie die Titelleiste einer Mac-App. Auf dem Handy
- * bleiben hier Logo, Bereich und Profil; die Seiten wandern in die Tab-Bar.
+ * Floating glass toolbar, like the title bar of a Mac app. On phones it keeps
+ * the logo, area switch and data menu; the pages move to the tab bar.
  */
 export function TopBar() {
   const pathname = usePathname();
   const nav = useRef<HTMLElement>(null);
   const area = areaOf(pathname);
 
-  // Auf schmalen Bildschirmen scrollt die Navigation — den aktiven Eintrag sichtbar halten
+  // On narrow screens the nav scrolls: keep the active entry in view
   useEffect(() => {
     const active = nav.current?.querySelector<HTMLElement>('[aria-current="page"]');
     if (nav.current && active) {
@@ -73,7 +73,7 @@ export function TopBar() {
         <Link
           href="/"
           className="flex items-center px-2 sm:pl-3 sm:pr-3.5 h-9 rounded-full hover:bg-white/[0.07] transition-colors flex-shrink-0"
-          aria-label="Real Wrapped, zur Übersicht"
+          aria-label="real wrapped, go to overview"
         >
           <Logo />
         </Link>
@@ -111,11 +111,11 @@ export function TopBar() {
           type="button"
           onClick={openPalette}
           className="hidden lg:flex flex-shrink-0 h-9 rounded-full items-center gap-2 px-2.5 xl:pl-3 xl:pr-2 text-sm text-white/60 hover:text-white bg-white/[0.06] hover:bg-white/[0.1] transition-colors"
-          aria-label="Suchen"
-          title="Suchen (⌘K)"
+          aria-label="Search"
+          title="Search (⌘K)"
         >
           <Search className="w-4 h-4" />
-          <span className="hidden xl:inline">Suchen</span>
+          <span className="hidden xl:inline">Search</span>
           <kbd className="hidden xl:inline text-xs text-white/55 px-1.5 py-0.5 rounded-sm bg-white/[0.08]">
             ⌘K
           </kbd>

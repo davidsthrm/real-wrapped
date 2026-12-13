@@ -41,26 +41,26 @@ export function ShuffleStats() {
   return (
     <StatsListLayout
       title="Shuffle"
-      subtitle={`${formatPercent(o.shuffle_rate)} deiner Streams liefen im Shuffle-Modus`}
+      subtitle={`${formatPercent(o.shuffle_rate)} of your streams played on shuffle`}
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <StatTile
           index={0}
-          label="Mit Shuffle"
+          label="On shuffle"
           value={formatNumber(o.shuffle_plays)}
-          sublabel={`${formatPercent(o.shuffle_rate)} aller Streams`}
+          sublabel={`${formatPercent(o.shuffle_rate)} of all streams`}
         />
         <StatTile
           index={1}
-          label="Ohne Shuffle"
+          label="In order"
           value={formatNumber(o.no_shuffle_plays)}
-          sublabel={`${formatPercent(100 - o.shuffle_rate)} aller Streams`}
+          sublabel={`${formatPercent(100 - o.shuffle_rate)} of all streams`}
         />
       </div>
 
       <div className="glass-card p-6">
-        <SectionTitle subtitle="Anteil der Streams im Shuffle-Modus, in %">
-          Shuffle-Anteil pro Jahr
+        <SectionTitle subtitle="Share of streams on shuffle, in %">
+          Shuffle share per year
         </SectionTitle>
         <div className="h-64">
           <ResponsiveContainer width="100%" height="100%">
@@ -68,7 +68,7 @@ export function ShuffleStats() {
               <CartesianGrid {...gridProps} />
               <XAxis dataKey="year" {...axisProps} />
               <YAxis {...axisProps} domain={[0, 100]} />
-              <Tooltip {...tooltipProps} formatter={(v: number) => [formatPercent(v), "Shuffle-Anteil"]} />
+              <Tooltip {...tooltipProps} formatter={(v: number) => [formatPercent(v), "Shuffle share"]} />
               <Bar dataKey="shuffle_rate" {...barProps} />
             </BarChart>
           </ResponsiveContainer>

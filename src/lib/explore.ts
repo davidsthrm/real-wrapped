@@ -2,32 +2,32 @@
 
 import { apiFetch } from "@/lib/local-api";
 /**
- * Filtern und Ranglisten im Browser. Der Datensatz kommt einmal von
- * /api/stats/explore; alles Weitere (Jahr, Genre, Jahrzehnt, Tageszeit,
- * Wochentage) wird hier gezählt — so funktioniert jede Kombination auch auf
- * der Live-Seite, die nur statische Dateien hat.
+ * Filters and rankings in the browser. The dataset comes once from
+ * /api/stats/explore (computed locally from your export); everything else
+ * (year, genre, decade, time of day, days of the week) is counted here, so
+ * every combination works on a static site.
  */
 
 export interface Filters {
-  /** Jahr, in dem gehört wurde, z. B. "2024" */
+  /** Year the stream was played, e.g. "2024" */
   year: string;
-  /** Genre-Name oder eine Richtung wie "family:deutsch" */
+  /** Genre name or a style like "family:deutsch" */
   genre: string;
-  /** Erscheinungsjahrzehnt des Songs: "2010", "1990", … oder "older" */
+  /** Decade the song was released: "2010", "1990", … or "older" */
   decade: string;
-  /** Tageszeit: "0" morgens … "3" nachts */
+  /** Time of day: "0" mornings … "3" at night */
   time: string;
-  /** "week" = Mo–Fr, "weekend" = Sa/So */
+  /** "week" = Mon–Fri, "weekend" = Sat/Sun */
   days: string;
 }
 
 export const NO_FILTERS: Filters = { year: "", genre: "", decade: "", time: "", days: "" };
 
-/** [name, bild, genre-indizes] */
+/** [name, image, genre indexes] */
 type ArtistTuple = [string, string, number[]];
-/** [album_id, name, artist, bild] */
+/** [album_id, name, artist, image] */
 type AlbumTuple = [string, string, string, string];
-/** [track_id, name, artist-index, album-index, erscheinungsjahr (0 = unbekannt)] */
+/** [track_id, name, artist index, album index, release year (0 = unknown)] */
 type TrackTuple = [string, string, number, number, number];
 
 export interface ExploreData {
@@ -36,15 +36,15 @@ export interface ExploreData {
   albums: AlbumTuple[];
   tracks: TrackTuple[];
   genres: string[];
-  /** Spalten gleicher Länge: Track, Artist, Jahr, Wochentag (1 = Mo), Tageszeit, Streams, Sekunden */
+  /** Columns of equal length: track, artist, year, weekday (1 = Mon), time of day, streams, seconds */
   plays: { t: number[]; a: number[]; y: number[]; w: number[]; d: number[]; c: number[]; s: number[] };
 }
 
-/** Richtungen fassen verwandte Spotify-Genres zusammen ("german indie", "german pop" … → Deutsch). */
+/** Styles group related Spotify genres ("german indie", "german pop" … → German). */
 export const FAMILIES: Array<{ id: string; label: string; match: RegExp }> = [
-  { id: "deutsch", label: "Deutsch", match: /german|deutsch|schlager/ },
+  { id: "deutsch", label: "German", match: /german|deutsch|schlager/ },
   { id: "hiphop", label: "Hip-Hop & Rap", match: /hip hop|rap\b|drill|trap|grime|g-funk/ },
-  { id: "elektro", label: "Elektronisch", match: /house|edm|techno|tekno|dance|trance|electro|hardstyle|big room|dubstep|drum and bass/ },
+  { id: "elektro", label: "Electronic", match: /house|edm|techno|tekno|dance|trance|electro|hardstyle|big room|dubstep|drum and bass/ },
   { id: "indie", label: "Indie", match: /indie|alternative/ },
   { id: "pop", label: "Pop", match: /\bpop\b/ },
   { id: "rock", label: "Rock & Metal", match: /rock|metal|punk|grunge/ },
@@ -52,19 +52,19 @@ export const FAMILIES: Array<{ id: string; label: string; match: RegExp }> = [
 ];
 
 export const TIMES = [
-  { id: "0", label: "Morgens", hint: "5–11 Uhr" },
-  { id: "1", label: "Tagsüber", hint: "11–17 Uhr" },
-  { id: "2", label: "Abends", hint: "17–23 Uhr" },
-  { id: "3", label: "Nachts", hint: "23–5 Uhr" },
+  { id: "0", label: "Mornings", hint: "5–11 am" },
+  { id: "1", label: "Daytime", hint: "11 am–5 pm" },
+  { id: "2", label: "Evenings", hint: "5–11 pm" },
+  { id: "3", label: "At night", hint: "11 pm–5 am" },
 ];
 
 export const DECADES = [
-  { id: "2020", label: "Aus den 2020ern" },
-  { id: "2010", label: "Aus den 2010ern" },
-  { id: "2000", label: "Aus den 2000ern" },
-  { id: "1990", label: "Aus den 90ern" },
-  { id: "1980", label: "Aus den 80ern" },
-  { id: "older", label: "Älter" },
+  { id: "2020", label: "From the 2020s" },
+  { id: "2010", label: "From the 2010s" },
+  { id: "2000", label: "From the 2000s" },
+  { id: "1990", label: "From the '90s" },
+  { id: "1980", label: "From the '80s" },
+  { id: "older", label: "Older" },
 ];
 
 let request: Promise<ExploreData> | null = null;
@@ -85,7 +85,7 @@ export function loadExplore(): Promise<ExploreData> {
 const image = (data: ExploreData, short: string): string | null =>
   short ? (short.startsWith("http") ? short : data.imagePrefix + short) : null;
 
-/** Genres für das Auswahlfeld: die meistgehörten zuerst. */
+/** Genres for the select field, most played first. */
 export function topGenres(data: ExploreData, limit = 40): string[] {
   const streams = new Array<number>(data.genres.length).fill(0);
   const { a, c } = data.plays;
@@ -103,7 +103,7 @@ export function yearsIn(data: ExploreData): number[] {
   return Array.from(new Set(data.plays.y)).sort((x, y) => y - x);
 }
 
-/** Lesbarer Name eines Genre-Filters, z. B. für Überschriften. */
+/** Readable name of a genre filter, e.g. for headings. */
 export function genreLabel(genre: string): string {
   if (!genre.startsWith("family:")) return genre;
   return FAMILIES.find((f) => `family:${f.id}` === genre)?.label ?? genre;
@@ -148,11 +148,11 @@ interface Tally {
   tracks: number;
 }
 
-/** Zählt alle Streams, die zu den Filtern passen, und sortiert nach Streams. */
+/** Counts all streams that match the filters and sorts by streams. */
 export function rank(data: ExploreData, filters: Filters): Ranking {
   const { t, a, y, w, d, c, s } = data.plays;
 
-  // Genre-Filter einmal pro Artist auswerten, Jahrzehnt einmal pro Track
+  // Check the genre filter once per artist, the decade once per track
   let artistOk: Uint8Array | null = null;
   if (filters.genre) {
     const family = FAMILIES.find((f) => `family:${f.id}` === filters.genre);
@@ -210,7 +210,7 @@ export function rank(data: ExploreData, filters: Filters): Ranking {
     totalPlays += c[i];
     totalSeconds += s[i];
 
-    // "verschiedene Tracks" pro Artist bzw. Album nur einmal zählen
+    // Count each distinct track only once per artist or album
     const artistKey = a[i] * trackCount + t[i];
     const firstForArtist = !counted.has(artistKey);
     if (firstForArtist) counted.add(artistKey);

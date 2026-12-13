@@ -21,10 +21,10 @@ interface Month {
 
 type Mode = "artist" | "track";
 
-const MONTHS = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MONTHS_LONG = [
-  "Januar", "Februar", "März", "April", "Mai", "Juni",
-  "Juli", "August", "September", "Oktober", "November", "Dezember",
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
 ];
 
 interface Cell {
@@ -65,7 +65,7 @@ function cellOf(m: Month, mode: Mode): Cell | null {
 
 const FADE_RIGHT = "linear-gradient(to right, #000 calc(100% - 3rem), transparent)";
 
-/** Jeder Monat als Bild: der Artist oder Song, der ihn bestimmt hat. */
+/** Every month as a picture: the artist or song that ruled it. */
 export function MonthMosaic() {
   const [data, setData] = useState<Month[] | null>(null);
   const [mode, setMode] = useState<Mode>("artist");
@@ -78,7 +78,7 @@ export function MonthMosaic() {
       .catch(() => setData([]));
   }, []);
 
-  // Auf dem Handy ist das Raster breiter als die Karte: Der rechte Rand läuft aus, solange dort noch Monate warten
+  // On phones the grid is wider than the card: the right edge fades out while more months wait there
   const scroller = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState(false);
   const measure = useCallback(() => {
@@ -120,15 +120,15 @@ export function MonthMosaic() {
         subtitle={
           hover ? (
             <>
-              <span className="text-white font-medium">{hover.label}</span> · {hover.name}
-              {hover.detail ? ` · ${hover.detail}` : ""} · {formatNumber(hover.plays)} Streams
+              <span className="text-white font-medium">{hover.label}</span>: {hover.name}
+              {hover.detail ? ` by ${hover.detail}` : ""}, {formatNumber(hover.plays)} streams
             </>
           ) : (
-            "Wer jeden Monat am häufigsten lief"
+            "Who you played most each month"
           )
         }
         right={
-          <div className="segmented" role="group" aria-label="Ansicht">
+          <div className="segmented" role="group" aria-label="View">
             <button type="button" aria-pressed={mode === "artist"} onClick={() => setMode("artist")}>
               Artists
             </button>
@@ -138,7 +138,7 @@ export function MonthMosaic() {
           </div>
         }
       >
-        {mode === "artist" ? "Artist des Monats" : "Song des Monats"}
+        {mode === "artist" ? "Artist of the month" : "Song of the month"}
       </SectionTitle>
 
       <div className="grid lg:grid-cols-[minmax(0,46rem)_minmax(0,1fr)] gap-8 lg:gap-12 items-start">
@@ -148,7 +148,7 @@ export function MonthMosaic() {
           className="overflow-x-auto no-scrollbar"
           style={more ? { maskImage: FADE_RIGHT, WebkitMaskImage: FADE_RIGHT } : undefined}
         >
-          {/* Unter 1024 px sind die Zellen 44 px groß (Tippfläche); auf dem Handy scrollt das Raster seitlich */}
+          {/* Below 1024 px cells are 44 px (tap target); on phones the grid scrolls sideways */}
           <div className="min-w-[40rem] lg:min-w-[30rem]" onMouseLeave={() => setHover(null)}>
             <div className="grid grid-cols-[2.75rem_repeat(12,minmax(0,1fr))] gap-1.5 mb-1.5 text-xs text-white/55">
               <span />
@@ -191,7 +191,7 @@ export function MonthMosaic() {
         </div>
 
         <div>
-          <div className="label mb-2">Am häufigsten vorn</div>
+          <div className="label mb-2">Most often on top</div>
           <div className="space-y-0.5">
             {leaders.map(({ cell, months }) => (
               <Link
@@ -211,7 +211,7 @@ export function MonthMosaic() {
                 <div className="text-base tabular-nums flex-shrink-0">
                   {months}
                   <span className="text-night-light text-sm ml-1">
-                    {months === 1 ? "Monat" : "Monate"}
+                    {months === 1 ? "month" : "months"}
                   </span>
                 </div>
               </Link>

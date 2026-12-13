@@ -14,7 +14,7 @@ export async function GET() {
     skip_rate: number;
     shuffle_rate: number;
   }>(`
-    -- Ein Stream zählt ab 30 Sekunden; alles darunter ist ein Skip.
+    -- A stream counts from 30 seconds; anything shorter is a skip.
     SELECT
       COUNT(*) AS total_plays,
       COUNT(*) FILTER (WHERE ms_played >= 30000) AS valid_plays,
@@ -33,7 +33,7 @@ export async function GET() {
     FROM streams
   `);
 
-  // Für die Kacheln und den Kopfbereich: Verlauf pro Jahr und die Spitzenreiter
+  // For the tiles and the header: hours per year and the leaders
   const byYear = await query<{ year: number; hours: number }>(`
     SELECT
       EXTRACT(YEAR FROM ts)::INTEGER AS year,
@@ -44,7 +44,7 @@ export async function GET() {
     ORDER BY year
   `);
 
-  // 1 = Montag … 7 = Sonntag
+  // 1 = Monday ... 7 = Sunday
   const byWeekday = await query<{ weekday: number; plays: number }>(`
     SELECT EXTRACT(ISODOW FROM ts)::INTEGER AS weekday, COUNT(*) AS plays
     FROM streams

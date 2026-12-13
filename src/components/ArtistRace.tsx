@@ -10,7 +10,7 @@ import { apiFetch } from "@/lib/local-api";
 interface RaceData {
   months: string[];
   artists: Array<{ name: string; image_url: string | null }>;
-  /** plays[artist][monat] */
+  /** plays[artist][month] */
   plays: number[][];
 }
 
@@ -19,11 +19,11 @@ type Mode = "total" | "recent";
 const TOP = 10;
 const WINDOW = 6;
 const STEP_MS = 450;
-// Etwas kürzer als ein Schritt, damit jede Zeile ankommt, bevor der nächste Monat beginnt
+// A bit shorter than one step, so every row lands before the next month starts
 const MOVE = { duration: 0.34, ease: [0.3, 0.7, 0.2, 1] as [number, number, number, number] };
 const MONTHS_LONG = [
-  "Januar", "Februar", "März", "April", "Mai", "Juni",
-  "Juli", "August", "September", "Oktober", "November", "Dezember",
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
 ];
 
 function monthLabel(key: string) {
@@ -31,7 +31,7 @@ function monthLabel(key: string) {
   return { month: MONTHS_LONG[Number(month) - 1], year };
 }
 
-/** Rangliste für jeden Monat: insgesamt bis dahin oder nur die letzten sechs Monate. */
+/** Ranking for every month: total up to then, or only the last six months. */
 function buildFrames(data: RaceData, mode: Mode) {
   const running = new Array<number>(data.artists.length).fill(0);
   return data.months.map((_, m) => {
@@ -52,7 +52,7 @@ function buildFrames(data: RaceData, mode: Mode) {
   });
 }
 
-/** Das Rennen deiner Artists: Monat für Monat, wer vorne liegt. */
+/** Your artist race: month by month, who is ahead. */
 export function ArtistRace() {
   const [data, setData] = useState<RaceData | null>(null);
   const [mode, setMode] = useState<Mode>("total");
@@ -107,20 +107,20 @@ export function ArtistRace() {
     <div className="glass-card p-6">
       <SectionTitle
         subtitle={
-          mode === "total" ? "Streams insgesamt bis zu diesem Monat" : "Streams der jeweils letzten sechs Monate"
+          mode === "total" ? "Total streams up to this month" : "Streams over the last six months"
         }
         right={
-          <div className="segmented" role="group" aria-label="Zählweise">
+          <div className="segmented" role="group" aria-label="Counting">
             <button type="button" aria-pressed={mode === "total"} onClick={() => setMode("total")}>
-              Insgesamt
+              All time
             </button>
             <button type="button" aria-pressed={mode === "recent"} onClick={() => setMode("recent")}>
-              Phasen
+              Phases
             </button>
           </div>
         }
       >
-        Das Rennen deiner Artists
+        Your artist race
       </SectionTitle>
 
       <div className="text-2xl md:text-3xl font-bold tracking-[-0.03em] leading-none mb-5 tabular-nums">
@@ -135,8 +135,8 @@ export function ArtistRace() {
             return (
               <motion.div
                 key={artist.name}
-                // Wer neu dazukommt oder rausfällt, blendet an Ort und Stelle ein und aus —
-                // nur wer bleibt, wandert. Sonst fliegen in wechselhaften Monaten zu viele Zeilen.
+                // Rows that enter or drop out fade in place; only rows that stay move.
+                // Otherwise too many rows fly around in busy months.
                 initial={{ opacity: 0, y: i * 48 }}
                 animate={{ opacity: 1, y: i * 48 }}
                 exit={{ opacity: 0, transition: { duration: 0.15 } }}
@@ -177,8 +177,8 @@ export function ArtistRace() {
           type="button"
           onClick={toggle}
           className="play-btn w-11 h-11 flex-shrink-0"
-          aria-label={playing ? "Anhalten" : atEnd ? "Von vorn abspielen" : "Abspielen"}
-          title={playing ? "Anhalten" : atEnd ? "Von vorn abspielen" : "Abspielen"}
+          aria-label={playing ? "Pause" : atEnd ? "Play from the start" : "Play"}
+          title={playing ? "Pause" : atEnd ? "Play from the start" : "Play"}
         >
           {playing ? (
             <Pause className="w-4 h-4 fill-black" />
@@ -199,7 +199,7 @@ export function ArtistRace() {
           }}
           className="seek flex-1"
           style={{ ["--pct" as string]: `${last > 0 ? (Math.min(frame, last) / last) * 100 : 0}%` }}
-          aria-label="Monat"
+          aria-label="Month"
           aria-valuetext={`${label.month} ${label.year}`}
         />
       </div>

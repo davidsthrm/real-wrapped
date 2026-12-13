@@ -62,14 +62,14 @@ export function AlbumDetail({ id }: { id: string }) {
 
   const ov = data.overview;
   const r = data.ranking;
-  const albumName = data.album_name ?? "Unbekanntes Album";
+  const albumName = data.album_name ?? "Unknown album";
   const artistName = ov.artist_name ?? null;
 
   return (
     <main className="max-w-[96rem] mx-auto px-4 md:px-8 xl:px-12 pt-6 space-y-6">
-      <BackNavigation rankingHref="/stats/albums" rankingLabel="Alle Alben" />
+      <BackNavigation rankingHref="/stats/albums" rankingLabel="All albums" />
 
-      {data.isNew && <NotPlayedNotice>Du hast dieses Album noch nie gehört.</NotPlayedNotice>}
+      {data.isNew && <NotPlayedNotice>You've never played this album.</NotPlayedNotice>}
 
       <DetailHero image={image} icon={Disc3} eyebrow="Album" title={albumName} color={dominantColor}>
         {artistName && (
@@ -87,17 +87,17 @@ export function AlbumDetail({ id }: { id: string }) {
         <>
           {r && (
             <RankCard
-              label="Album-Ranking"
+              label="Album ranking"
               rank={r.rank}
               total={r.total_albums}
-              unit="Alben"
+              unit="albums"
               percentile={r.percentile}
             />
           )}
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <StatTile index={0} label="Streams" value={formatNumber(ov.plays)} />
-            <StatTile index={1} label="Hörzeit" value={formatDuration(ov.hours * 60)} />
+            <StatTile index={1} label="Listening time" value={formatDuration(ov.hours * 60)} />
             <StatTile
               index={2}
               label="Songs"
@@ -105,17 +105,17 @@ export function AlbumDetail({ id }: { id: string }) {
             />
             <StatTile
               index={3}
-              label="Peak-Jahr"
+              label="Peak year"
               value={data.peakYear ? String(data.peakYear.year) : "–"}
-              sublabel={data.peakYear ? `${formatNumber(data.peakYear.plays)} Streams` : undefined}
+              sublabel={data.peakYear ? `${formatNumber(data.peakYear.plays)} streams` : undefined}
             />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
             {data.topTracks.length > 0 && (
               <div className="glass-card p-6">
-                <SectionTitle subtitle="Sortiert nach deinen Streams">
-                  Songs aus diesem Album
+                <SectionTitle subtitle="Sorted by your streams">
+                  Songs on this album
                 </SectionTitle>
                 <div className="space-y-0.5">
                   {data.topTracks.map((t, i) => {
@@ -130,7 +130,7 @@ export function AlbumDetail({ id }: { id: string }) {
                         right={
                           <span className="tabular-nums">
                             {formatNumber(t.plays)}{" "}
-                            <span className="text-night-light text-sm">Streams</span>
+                            <span className="text-night-light text-sm">streams</span>
                           </span>
                         }
                       />
@@ -143,10 +143,10 @@ export function AlbumDetail({ id }: { id: string }) {
             <div className="space-y-6">
               {ov.first_play && ov.last_play && (
                 <div className="glass-card p-6">
-                  <SectionTitle>Chronik</SectionTitle>
+                  <SectionTitle>History</SectionTitle>
                   <div className="grid grid-cols-2 gap-5">
-                    <Fact label="Erstes Mal gehört">{formatDate(ov.first_play)}</Fact>
-                    <Fact label="Zuletzt gehört">{formatDate(ov.last_play)}</Fact>
+                    <Fact label="First played">{formatDate(ov.first_play)}</Fact>
+                    <Fact label="Last played">{formatDate(ov.last_play)}</Fact>
                   </div>
                 </div>
               )}
@@ -154,7 +154,7 @@ export function AlbumDetail({ id }: { id: string }) {
               {data.byYear.length > 0 && (
                 <div className="glass-card p-6">
                   <SectionTitle subtitle="Streams">
-                    Pro Jahr
+                    By year
                   </SectionTitle>
                   <div className="h-56">
                     <ResponsiveContainer width="100%" height="100%">

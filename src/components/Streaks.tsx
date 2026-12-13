@@ -43,31 +43,31 @@ export function Streaks() {
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
       <StatTile
         index={0}
-        label="Längste Streak"
+        label="Longest streak"
         value={
           <>
             {formatNumber(data.longestStreak)}{" "}
-            <span className="text-base font-normal text-night-light">Tage</span>
+            <span className="text-base font-normal text-night-light">days</span>
           </>
         }
         sublabel={range(data.longestStreakStart, data.longestStreakEnd)}
       />
       <StatTile
         index={1}
-        label="Längste Pause"
+        label="Longest break"
         value={
           <>
             {formatNumber(data.longestGap)}{" "}
-            <span className="text-base font-normal text-night-light">Tage</span>
+            <span className="text-base font-normal text-night-light">days</span>
           </>
         }
         sublabel={range(data.longestGapStart, data.longestGapEnd)}
       />
       <StatTile
         index={2}
-        label="Tage mit Musik"
+        label="Days with music"
         value={formatNumber(data.totalDaysWithMusic)}
-        sublabel={data.firstDay ? `seit ${formatDate(data.firstDay)}` : "insgesamt"}
+        sublabel={data.firstDay ? `since ${formatDate(data.firstDay)}` : "in total"}
       />
     </div>
   );

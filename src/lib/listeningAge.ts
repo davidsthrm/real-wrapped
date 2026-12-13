@@ -1,25 +1,25 @@
 /**
- * Musik-Alter, nachgebaut nach Spotifys „Listening Age“.
+ * Listening age, modeled on Spotify's "Listening Age".
  *
- * Spotify sucht die fünf Erscheinungsjahre, deren Musik du deutlich öfter
- * hörst als Gleichaltrige, und nimmt an, dass das deine prägenden Jahre
- * waren („reminiscence bump“: die Musik, die man mit etwa 15 hört, bleibt).
- * Das Musik-Alter ist dann, wie alt du heute wärst, wenn du damals 15 warst.
+ * Spotify looks for the five release years whose music you play much more
+ * than people your age, and assumes those were your formative years
+ * ("reminiscence bump": the music you hear around 15 sticks). Your listening
+ * age is how old you would be today if you were 15 back then.
  *
- * Spotifys Vergleich mit Gleichaltrigen haben wir nicht. Stattdessen gilt
- * als „normal“, dass Musik mit dem Alter seltener gehört wird: Ein Song, der
- * HALF_LIFE Jahre alt ist, läuft halb so oft wie ein neuer. Das ist eine
- * Annahme, keine Messung — das Ergebnis ist eine Annäherung an Spotifys Wert
- * und wird mit jedem Import für jedes Jahr neu berechnet.
+ * We don't have Spotify's comparison with people your age. Instead, "normal"
+ * means music gets played less as it ages: a song HALF_LIFE years old plays
+ * half as often as a new one. That's an assumption, not a measurement, so the
+ * result approximates Spotify's number. It needs release years, which this
+ * version doesn't have, so it returns null for now.
  */
 
 const WINDOW = 5;
 const HALF_LIFE = 8;
-/** Alter in der Mitte der prägenden Jahre */
+/** Age in the middle of the formative years */
 const FORMATIVE_AGE = 15;
-/** Ein Zeitraum zählt erst ab so vielen verschiedenen Songs (wie bei Spotify) … */
+/** A window only counts with at least this many different songs (like Spotify) ... */
 const MIN_TRACKS = 5;
-/** … und einem Prozent deiner Streams */
+/** ... and one percent of your streams */
 const MIN_SHARE = 0.01;
 
 export interface ReleaseYearPlays {
@@ -30,10 +30,10 @@ export interface ReleaseYearPlays {
 
 export interface ListeningAge {
   age: number;
-  /** Der überdurchschnittlich gehörte Zeitraum */
+  /** The window you played more than expected */
   from: number;
   to: number;
-  /** Wie viel öfter als erwartet, z. B. 4.2 */
+  /** How many times more than expected, e.g. 4.2 */
   factor: number;
 }
 

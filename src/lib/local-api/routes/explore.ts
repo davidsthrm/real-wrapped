@@ -6,12 +6,12 @@ const shortImage = (url: string | null) =>
   url ? (url.startsWith(IMAGE_PREFIX) ? url.slice(IMAGE_PREFIX.length) : url) : "";
 
 /**
- * Kompakter Datensatz für die Filter auf den Ranglisten-Seiten. Der Browser
- * filtert und zählt selbst, damit jede Kombination ohne Server auskommt (auf
- * der Live-Seite gibt es nur statische Dateien). Aufbau siehe src/lib/explore.ts.
+ * Compact dataset for the filters on the ranking pages. The browser filters
+ * and counts on its own, so any combination works without a round trip.
+ * Layout: see src/lib/explore.ts.
  *
- * Streams sind nach Track, Jahr, Wochentag und Tageszeit zusammengefasst —
- * genaue Zeitpunkte stehen nicht drin.
+ * Streams are grouped by track, year, weekday and time of day, with no exact
+ * timestamps.
  */
 export async function GET() {
   const artists = await query<{ name: string; image_url: string | null; genres: string | null }>(`
@@ -60,7 +60,7 @@ export async function GET() {
     ORDER BY COUNT(*) DESC, s.track_id
   `);
 
-  // Tageszeit: 0 = morgens (5–11), 1 = tagsüber (11–17), 2 = abends (17–23), 3 = nachts
+  // Time of day: 0 = morning (5-11), 1 = daytime (11-17), 2 = evening (17-23), 3 = night
   const plays = await query<{
     track_id: string;
     artist: string;

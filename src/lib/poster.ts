@@ -1,8 +1,9 @@
 "use client";
 
 /**
- * Zeichnet den Jahresrückblick als Bild (1080 × 1350) zum Speichern und Teilen.
- * Reines Canvas, keine Abhängigkeit; Cover und Artist-Bild kommen per CORS von Spotifys CDN.
+ * Draws the year review as an image (1080 × 1350) to save and share.
+ * Plain canvas, no dependencies. Covers and artist images are drawn when a URL
+ * exists; in this version there are none, so placeholders fill their spots.
  */
 
 export interface PosterData {
@@ -18,7 +19,7 @@ const W = 1080;
 const H = 1350;
 const ACCENT = "#7B61FF";
 const FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif';
-const number = new Intl.NumberFormat("de-DE");
+const number = new Intl.NumberFormat("en-US");
 
 function loadImage(url: string | null): Promise<HTMLImageElement | null> {
   if (!url) return Promise.resolve(null);
@@ -31,7 +32,7 @@ function loadImage(url: string | null): Promise<HTMLImageElement | null> {
   });
 }
 
-/** Text, der bei Bedarf mit "…" auf die Breite gekürzt wird. */
+/** Text cut to the given width with "…" when needed. */
 function fitText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string {
   if (ctx.measureText(text).width <= maxWidth) return text;
   let cut = text;
@@ -52,7 +53,7 @@ function roundedImage(
   ctx.roundRect(x, y, size, size, radius);
   ctx.clip();
   if (img) {
-    // wie object-fit: cover
+    // like object-fit: cover
     const side = Math.min(img.naturalWidth, img.naturalHeight);
     ctx.drawImage(
       img,
@@ -84,13 +85,13 @@ export async function renderPoster(data: PosterData): Promise<Blob> {
     ...data.topTracks.map((t) => loadImage(t.image)),
   ]);
 
-  // Hintergrund: Schwarz mit zwei grünen Lichtern
+  // Background: black with two green glows
   ctx.fillStyle = "#050505";
   ctx.fillRect(0, 0, W, H);
   const glow = (x: number, y: number, r: number, alpha: number) => {
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, `rgba(29,185,84,${alpha})`);
-    g.addColorStop(1, "rgba(29,185,84,0)");
+    g.addColorStop(0, `rgba(123,97,255,${alpha})`);
+    g.addColorStop(1, "rgba(123,97,255,0)");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
   };
@@ -100,10 +101,10 @@ export async function renderPoster(data: PosterData): Promise<Blob> {
   const PAD = 84;
   ctx.textBaseline = "alphabetic";
 
-  // Kopf
+  // Header
   ctx.fillStyle = ACCENT;
   ctx.font = `600 34px ${FONT}`;
-  ctx.fillText("Mein Jahr in Musik", PAD, 130);
+  ctx.fillText("My year in music", PAD, 130);
   ctx.fillStyle = "#fff";
   ctx.font = `700 250px ${FONT}`;
   ctx.fillText(String(data.year), PAD - 12, 350);
@@ -115,24 +116,24 @@ export async function renderPoster(data: PosterData): Promise<Blob> {
     const x = PAD + 240;
     ctx.fillStyle = "rgba(255,255,255,0.6)";
     ctx.font = `500 30px ${FONT}`;
-    ctx.fillText("Top-Artist", x, y + 62);
+    ctx.fillText("Top artist", x, y + 62);
     ctx.fillStyle = "#fff";
     ctx.font = `700 68px ${FONT}`;
     ctx.fillText(fitText(ctx, data.topArtist.name, W - x - PAD), x, y + 134);
     ctx.fillStyle = "rgba(255,255,255,0.6)";
     ctx.font = `400 30px ${FONT}`;
     ctx.fillText(
-      `${number.format(data.topArtist.plays)} Streams · ${number.format(data.topArtist.hours)} Stunden`,
+      `${number.format(data.topArtist.plays)} streams, ${number.format(data.topArtist.hours)} hours`,
       x,
       y + 182,
     );
   }
 
-  // Top-Songs
+  // Top songs
   y = 700;
   ctx.fillStyle = "rgba(255,255,255,0.6)";
   ctx.font = `500 30px ${FONT}`;
-  ctx.fillText("Top-Songs", PAD, y);
+  ctx.fillText("Top songs", PAD, y);
   y += 30;
   data.topTracks.slice(0, 5).forEach((track, i) => {
     const rowY = y + i * 86;
@@ -157,9 +158,9 @@ export async function renderPoster(data: PosterData): Promise<Blob> {
     ctx.fillText(fitText(ctx, track.artist, room), x, rowY + 70);
   });
 
-  // Kennzahlen
+  // Stats
   const stats = [
-    { value: number.format(data.hours), label: "Stunden" },
+    { value: number.format(data.hours), label: "Hours" },
     { value: number.format(data.streams), label: "Streams" },
     { value: number.format(data.artists), label: "Artists" },
   ];
@@ -179,13 +180,13 @@ export async function renderPoster(data: PosterData): Promise<Blob> {
   });
 }
 
-/** Erzeugt das Poster und stößt den Download an. */
+/** Renders the poster and starts the download. */
 export async function downloadPoster(data: PosterData) {
   const blob = await renderPoster(data);
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `wrapped-${data.year}.png`;
+  link.download = `real-wrapped-${data.year}.png`;
   document.body.appendChild(link);
   link.click();
   link.remove();

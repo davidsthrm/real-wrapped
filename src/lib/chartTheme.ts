@@ -1,6 +1,6 @@
 /**
- * Gemeinsames Aussehen für alle Recharts-Diagramme: eine Akzentfarbe,
- * dünne Marken, zurückhaltende Achsen und Hilfslinien.
+ * Shared look for all Recharts charts: one accent color, thin marks,
+ * quiet axes and grid lines.
  */
 
 export const ACCENT = "#7B61FF";

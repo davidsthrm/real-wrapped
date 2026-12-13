@@ -25,10 +25,10 @@ export function AllTracks() {
   return (
     <StatsListLayout
       title="Songs"
-      subtitle={lib.summary(rows.length, "Songs")}
+      subtitle={lib.summary(rows.length, "songs")}
       covers={{
-        label: "Deine meistgehörten Songs",
-        items: topCovers(rows, (t) => ({ key: t.id, href: trackHref(t), image: t.image, label: `${t.name} · ${t.artist}` })),
+        label: "Your most played songs",
+        items: topCovers(rows, (t) => ({ key: t.id, href: trackHref(t), image: t.image, label: `${t.name}, ${t.artist}` })),
       }}
     >
       <FilterBar data={lib.data} filters={lib.filters} onChange={lib.setFilter} onReset={lib.reset} />
@@ -36,7 +36,7 @@ export function AllTracks() {
       <PaginatedRanking
         items={rows}
         loading={!lib.ranking && !lib.failed}
-        searchPlaceholder="Song oder Artist suchen…"
+        searchPlaceholder="Search songs or artists…"
         filterFn={filterTrack}
         detailHref={trackHref}
         renderItem={(track, position) => (
@@ -52,7 +52,7 @@ export function AllTracks() {
               <>
                 <div className="font-medium tabular-nums">
                   {formatNumber(track.plays)}{" "}
-                  <span className="text-night-light text-sm font-normal">Streams</span>
+                  <span className="text-night-light text-sm font-normal">streams</span>
                 </div>
                 <div className="text-sm text-night-light tabular-nums">
                   {formatDuration(track.minutes)}

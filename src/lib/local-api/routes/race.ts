@@ -5,9 +5,9 @@ const TOP = 10;
 const WINDOW = 6;
 
 /**
- * Daten für das Artist-Rennen: Streams pro Monat für alle Artists, die
- * irgendwann unter den Top 10 waren — insgesamt oder in einem
- * 6-Monats-Fenster. Die Rangfolge pro Monat berechnet der Browser.
+ * Data for the artist race: streams per month for every artist that was in
+ * the top 10 at some point, overall or within a 6-month window. The client
+ * computes the ranking per month.
  */
 export async function GET() {
   const rows = await query<{ month: string; artist: string; plays: number }>(`
@@ -19,7 +19,7 @@ export async function GET() {
   `);
   if (rows.length === 0) return NextResponse.json({ months: [], artists: [], plays: [] });
 
-  // Lückenlose Monatsliste vom ersten bis zum letzten Monat
+  // Every month from the first to the last, no gaps
   const months: string[] = [];
   const [firstYear, firstMonth] = rows[0].month.split("-").map(Number);
   const [lastYear, lastMonth] = rows[rows.length - 1].month.split("-").map(Number);
@@ -38,7 +38,7 @@ export async function GET() {
     monthly.get(r.artist)![monthIndex.get(r.month)!] = r.plays;
   }
 
-  // Wer war in irgendeinem Monat vorne dabei?
+  // Who was near the top in any month?
   const names = Array.from(monthly.keys());
   const total = new Map(names.map((n) => [n, 0]));
   const keep = new Set<string>();

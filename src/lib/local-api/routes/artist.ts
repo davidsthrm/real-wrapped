@@ -114,7 +114,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
     ? byYear.reduce((max: any, y: any) => (y.plays > max.plays ? y : max), byYear[0])
     : null;
 
-  // Bild, Follower und Genres aus den beim Import gecachten Spotify-Daten
+  // Image, followers and genres come from the metadata table, which is empty in this version
   const [info] = await query<{
     artist_id: string | null;
     image_url: string | null;

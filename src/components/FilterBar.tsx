@@ -15,7 +15,7 @@ interface Props {
   onReset: () => void;
 }
 
-/** Eine Zeile Auswahlfelder. Was aktiv ist, leuchtet grün. */
+/** One row of select fields. Active ones light up green. */
 export function FilterBar({ data, filters, onChange, onReset }: Props) {
   const years = useMemo(() => (data ? yearsIn(data) : []), [data]);
   const genres = useMemo(() => (data ? topGenres(data) : []), [data]);
@@ -39,13 +39,13 @@ export function FilterBar({ data, filters, onChange, onReset }: Props) {
   );
 
   return (
-    // Auf dem Handy eine wischbare Zeile statt drei umbrechender
+    // On phones one swipeable row instead of three wrapping ones
     <div className="flex md:flex-wrap items-center gap-2 max-md:overflow-x-auto max-md:-mx-4 max-md:px-4 no-scrollbar [&>*]:flex-none">
       {select(
         "year",
-        "Gehört im Jahr",
+        "Played in year",
         <>
-          <option value="">Alle Jahre</option>
+          <option value="">All years</option>
           {years.map((y) => (
             <option key={y} value={y}>
               {y}
@@ -58,8 +58,8 @@ export function FilterBar({ data, filters, onChange, onReset }: Props) {
         "genre",
         "Genre",
         <>
-          <option value="">Alle Genres</option>
-          <optgroup label="Richtungen">
+          <option value="">All genres</option>
+          <optgroup label="Styles">
             {FAMILIES.map((f) => (
               <option key={f.id} value={`family:${f.id}`}>
                 {f.label}
@@ -78,9 +78,9 @@ export function FilterBar({ data, filters, onChange, onReset }: Props) {
 
       {hasReleaseYears && select(
         "decade",
-        "Erschienen im Jahrzehnt",
+        "Released in decade",
         <>
-          <option value="">Jedes Jahrzehnt</option>
+          <option value="">Any decade</option>
           {DECADES.map((d) => (
             <option key={d.id} value={d.id}>
               {d.label}
@@ -91,9 +91,9 @@ export function FilterBar({ data, filters, onChange, onReset }: Props) {
 
       {select(
         "time",
-        "Tageszeit",
+        "Time of day",
         <>
-          <option value="">Jede Tageszeit</option>
+          <option value="">Any time of day</option>
           {TIMES.map((t) => (
             <option key={t.id} value={t.id}>
               {t.label} ({t.hint})
@@ -104,11 +104,11 @@ export function FilterBar({ data, filters, onChange, onReset }: Props) {
 
       {select(
         "days",
-        "Wochentage",
+        "Days of the week",
         <>
-          <option value="">Jeder Wochentag</option>
-          <option value="week">Werktags</option>
-          <option value="weekend">Am Wochenende</option>
+          <option value="">Any day</option>
+          <option value="week">Weekdays</option>
+          <option value="weekend">Weekends</option>
         </>,
       )}
 
@@ -119,7 +119,7 @@ export function FilterBar({ data, filters, onChange, onReset }: Props) {
           className="inline-flex items-center gap-1 h-8 px-3 rounded-full text-sm text-night-light hover:text-white hover:bg-white/[0.08] transition-colors"
         >
           <X className="w-3.5 h-3.5" />
-          Zurücksetzen
+          Reset
         </button>
       )}
     </div>

@@ -53,13 +53,6 @@ interface ArtistData {
   peakYear: { year: number; plays: number } | null;
 }
 
-interface LiveArtistInfo {
-  image: string | null;
-  followers: number | null;
-  genres: string[];
-  url: string | null;
-}
-
 export function ArtistDetail({ name }: { name: string }) {
   const [data, setData] = useState<ArtistData | null>(null);
 
@@ -97,9 +90,9 @@ export function ArtistDetail({ name }: { name: string }) {
 
   return (
     <main className="max-w-[96rem] mx-auto px-4 md:px-8 xl:px-12 pt-6 space-y-6">
-      <BackNavigation rankingHref="/stats/artists" rankingLabel="Alle Artists" />
+      <BackNavigation rankingHref="/stats/artists" rankingLabel="All artists" />
 
-      {data.isNew && <NotPlayedNotice>Du hast {data.artist_name} noch nie gehört.</NotPlayedNotice>}
+      {data.isNew && <NotPlayedNotice>You've never played {data.artist_name}.</NotPlayedNotice>}
 
       <DetailHero
         image={image}
@@ -108,7 +101,7 @@ export function ArtistDetail({ name }: { name: string }) {
         title={data.artist_name}
         color={dominantColor}
         wall={{
-          label: `Alben und Songs von ${data.artist_name}`,
+          label: `Albums and songs by ${data.artist_name}`,
           items: topCovers(
             [
               ...(data.topAlbums ?? []).map((a) => ({ key: a.album_id, href: `/album?id=${encodeURIComponent(a.album_id)}`, image: a.image_url ?? null, label: a.album_name })),
@@ -136,12 +129,12 @@ export function ArtistDetail({ name }: { name: string }) {
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3 mt-5 justify-center md:justify-start">
           {spotifyUrl && (
             <a href={spotifyUrl} target="_blank" rel="noopener noreferrer" className="btn-primary">
-              <ExternalLink className="w-4 h-4" strokeWidth={2.4} /> Auf Spotify öffnen
+              <ExternalLink className="w-4 h-4" strokeWidth={2.4} /> Open in Spotify
             </a>
           )}
           {followers != null && (
             <span className="text-night-light text-base">
-              {formatNumber(followers)} Spotify-Follower
+              {formatNumber(followers)} Spotify followers
             </span>
           )}
         </div>
@@ -151,35 +144,35 @@ export function ArtistDetail({ name }: { name: string }) {
         <>
           {r && (
             <RankCard
-              label="Dein Ranking"
+              label="Your ranking"
               rank={r.rank}
               total={r.total_artists}
-              unit="Artists"
+              unit="artists"
               percentile={r.percentile}
             />
           )}
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <StatTile index={0} label="Streams" value={formatNumber(ov.plays)} />
-            <StatTile index={1} label="Hörzeit" value={formatHours(ov.minutes / 60)} sublabel={`${formatNumber(ov.minutes)} Minuten`} />
+            <StatTile index={1} label="Listening time" value={formatHours(ov.minutes / 60)} sublabel={`${formatNumber(ov.minutes)} minutes`} />
             <StatTile index={2} label="Songs" value={formatNumber(ov.unique_tracks)} />
             <StatTile
               index={3}
-              label="Peak-Jahr"
+              label="Peak year"
               value={data.peakYear ? String(data.peakYear.year) : "–"}
-              sublabel={data.peakYear ? `${formatNumber(data.peakYear.plays)} Streams` : undefined}
+              sublabel={data.peakYear ? `${formatNumber(data.peakYear.plays)} streams` : undefined}
             />
           </div>
 
           {ov.first_play && ov.last_play && (
             <div className="glass-card p-6">
-              <SectionTitle>Chronik</SectionTitle>
+              <SectionTitle>History</SectionTitle>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                <Fact label="Erstes Mal gehört">{formatDate(ov.first_play)}</Fact>
-                <Fact label="Zuletzt gehört">{formatDate(ov.last_play)}</Fact>
+                <Fact label="First played">{formatDate(ov.first_play)}</Fact>
+                <Fact label="Last played">{formatDate(ov.last_play)}</Fact>
                 {data.peakYear && (
-                  <Fact label="Stärkste Phase">
-                    {data.peakYear.year} · {formatNumber(data.peakYear.plays)} Streams
+                  <Fact label="Biggest year">
+                    {data.peakYear.year}, {formatNumber(data.peakYear.plays)} streams
                   </Fact>
                 )}
               </div>
@@ -189,8 +182,8 @@ export function ArtistDetail({ name }: { name: string }) {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {data.timeline.length > 0 && (
               <div className="glass-card p-6">
-                <SectionTitle subtitle="Streams pro Monat">
-                  Verlauf
+                <SectionTitle subtitle="Streams per month">
+                  Over time
                 </SectionTitle>
                 <div className="h-60">
                   <ResponsiveContainer width="100%" height="100%">
@@ -226,7 +219,7 @@ export function ArtistDetail({ name }: { name: string }) {
             {data.byYear.length > 0 && (
               <div className="glass-card p-6">
                 <SectionTitle subtitle="Streams">
-                  Pro Jahr
+                  By year
                 </SectionTitle>
                 <div className="h-60">
                   <ResponsiveContainer width="100%" height="100%">
@@ -246,7 +239,7 @@ export function ArtistDetail({ name }: { name: string }) {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
             {data.topTracks.length > 0 && (
               <div className="glass-card p-6">
-                <SectionTitle>Deine Top-Songs</SectionTitle>
+                <SectionTitle>Your top songs</SectionTitle>
                 <div className="space-y-0.5">
                   {data.topTracks.map((t, i) => (
                     <TrackRow
@@ -260,7 +253,7 @@ export function ArtistDetail({ name }: { name: string }) {
                       right={
                         <span className="tabular-nums">
                           {formatNumber(t.plays)}{" "}
-                          <span className="text-night-light text-sm">Streams</span>
+                          <span className="text-night-light text-sm">streams</span>
                         </span>
                       }
                     />
@@ -271,7 +264,7 @@ export function ArtistDetail({ name }: { name: string }) {
 
             {(data.topAlbums ?? []).length > 0 && (
               <div className="glass-card p-6">
-                <SectionTitle>Deine Top-Alben</SectionTitle>
+                <SectionTitle>Your top albums</SectionTitle>
                 <div className="space-y-0.5">
                   {(data.topAlbums ?? []).map((a, i) => (
                     <Link
@@ -287,12 +280,12 @@ export function ArtistDetail({ name }: { name: string }) {
                       <div className="flex-1 min-w-0">
                         <div className="font-medium truncate">{a.album_name}</div>
                         <div className="text-sm text-night-light">
-                          {formatNumber(a.unique_tracks)} {a.unique_tracks === 1 ? "Song" : "Songs"}
+                          {formatNumber(a.unique_tracks)} {a.unique_tracks === 1 ? "song" : "songs"}
                         </div>
                       </div>
                       <div className="text-base flex-shrink-0 tabular-nums">
                         {formatNumber(a.plays)}{" "}
-                        <span className="text-night-light text-sm">Streams</span>
+                        <span className="text-night-light text-sm">streams</span>
                       </div>
                     </Link>
                   ))}

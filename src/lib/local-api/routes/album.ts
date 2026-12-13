@@ -3,8 +3,8 @@ import { query } from "@/lib/db";
 import { safeDecode } from "@/lib/utils";
 
 /**
- * Album-Details. `id` ist die Spotify Album-ID (bzw. eine 'local-…' ID für
- * Alben, die Spotify nicht mehr kennt) — siehe scripts/import-data.ts.
+ * Album details. `id` is the album ID from the export (or a 'local-…' ID for
+ * albums without one).
  */
 export async function GET(
   _req: NextRequest,

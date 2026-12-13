@@ -3,8 +3,8 @@ import { query } from "@/lib/db";
 import { yearParam } from "@/lib/utils";
 
 /**
- * Top "Entdeckungen" eines Jahres = Artists, deren erster Stream in dem Jahr war
- * und die im selben Jahr am häufigsten gehört wurden.
+ * Top discoveries of a year: artists whose first stream was in that year,
+ * ranked by streams in that same year.
  */
 export async function GET(req: NextRequest) {
   const yearRaw = yearParam(req.nextUrl.searchParams.get("year"));

@@ -12,13 +12,13 @@ interface Cell {
   plays: number;
 }
 
-const DAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
-const DAYS_FULL = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const DAYS_FULL = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
-/** Farbstärke für einen Anteil 0–1: eine Farbe, hell → kräftig. */
+/** Color strength for a share of 0–1: one color, faint → strong. */
 export function heat(strength: number): string {
   if (strength <= 0) return "rgba(255,255,255,0.045)";
-  return `rgba(29,185,84,${0.14 + Math.min(strength, 1) * 0.86})`;
+  return `rgba(123,97,255,${0.14 + Math.min(strength, 1) * 0.86})`;
 }
 
 export function Heatmap() {
@@ -42,7 +42,7 @@ export function Heatmap() {
   return (
     <div className="glass-card p-6">
       <SectionTitle
-        subtitle="Hörminuten nach Wochentag und Uhrzeit"
+        subtitle="Minutes listened by weekday and hour"
         right={
           <div className="text-sm text-night-light h-9 flex items-center tabular-nums" aria-live="polite">
             {hover ? (
@@ -50,13 +50,13 @@ export function Heatmap() {
                 <span className="text-white font-medium mr-2">
                   {DAYS_FULL[hover.weekday]}, {hover.hour}:00
                 </span>
-                {formatNumber(Math.round(hover.minutes))} min · {formatNumber(hover.plays)} Streams
+                {formatNumber(Math.round(hover.minutes))} min, {formatNumber(hover.plays)} streams
               </>
             ) : null}
           </div>
         }
       >
-        Wann hörst du Musik?
+        When do you listen?
       </SectionTitle>
 
       {!data ? (
@@ -93,7 +93,7 @@ export function Heatmap() {
                         style={{ backgroundColor: heat(max > 0 ? cell.minutes / max : 0) }}
                         onMouseEnter={() => setHover(cell)}
                         onMouseLeave={() => setHover(null)}
-                        title={`${DAYS_FULL[dIdx]} ${h}:00 · ${Math.round(cell.minutes)} min, ${cell.plays} Streams`}
+                        title={`${DAYS_FULL[dIdx]} ${h}:00: ${Math.round(cell.minutes)} min, ${cell.plays} streams`}
                       />
                     );
                   })}
@@ -103,11 +103,11 @@ export function Heatmap() {
           </div>
 
           <div className="flex items-center justify-end gap-2 mt-4 text-xs text-white/55">
-            <span>weniger</span>
+            <span>less</span>
             {[0, 0.25, 0.5, 0.75, 1].map((s) => (
               <span key={s} className="w-3.5 h-3.5 rounded-sm" style={{ backgroundColor: heat(s) }} />
             ))}
-            <span>mehr</span>
+            <span>more</span>
           </div>
         </>
       )}

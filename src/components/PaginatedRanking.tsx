@@ -24,7 +24,7 @@ export function PaginatedRanking<T>({
   const [shown, setShown] = useState(pageSize);
   const query = search.trim().toLowerCase();
 
-  // Position in der Gesamtrangliste — auch bei aktiver Suche
+  // Position in the full ranking, even while searching
   const rankOf = useMemo(() => new Map(items.map((item, i) => [item, i + 1])), [items]);
 
   const filtered = useMemo(
@@ -59,7 +59,7 @@ export function PaginatedRanking<T>({
         />
         {query && filtered.length > 0 && (
           <div className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-white/55 hidden sm:block pointer-events-none">
-            ↵ erstes Ergebnis öffnen
+            ↵ open first result
           </div>
         )}
       </div>
@@ -79,7 +79,7 @@ export function PaginatedRanking<T>({
             })}
             {visible.length === 0 && (
               <div className="text-center py-12 text-night-light">
-                {query ? `Keine Treffer für „${search}“` : "Zu dieser Auswahl gibt es keine Streams."}
+                {query ? `No matches for “${search}”` : "No streams for this selection."}
               </div>
             )}
           </div>
@@ -90,15 +90,15 @@ export function PaginatedRanking<T>({
               onClick={() => setShown(shown + pageSize)}
               className="glass-pill block mx-auto px-6 h-11 text-sm font-medium hover:bg-white/[0.14] transition-colors"
             >
-              Nächste {Math.min(pageSize, filtered.length - shown)} laden
+              Load next {Math.min(pageSize, filtered.length - shown)}
               <span className="text-night-light ml-2 tabular-nums">
-                {formatNumber(shown)} von {formatNumber(filtered.length)}
+                {formatNumber(shown)} of {formatNumber(filtered.length)}
               </span>
             </button>
           ) : (
             filtered.length > pageSize && (
               <div className="text-center text-sm text-white/55 py-2">
-                Alle {formatNumber(filtered.length)} Einträge angezeigt
+                Showing all {formatNumber(filtered.length)} entries
               </div>
             )
           )}

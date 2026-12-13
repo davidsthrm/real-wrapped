@@ -37,8 +37,8 @@ export function TrackDiscoveries({ year }: { year: number }) {
 
   return (
     <div className="glass-card p-6 flex flex-col h-full relative">
-      <SectionTitle subtitle={`${year} zum ersten Mal gehört`}>
-        Neue Lieblings-Songs
+      <SectionTitle subtitle={`First played in ${year}`}>
+        New favorite songs
       </SectionTitle>
 
       <div className="flex-1">
@@ -49,7 +49,7 @@ export function TrackDiscoveries({ year }: { year: number }) {
             ))}
           </div>
         ) : data.length === 0 ? (
-          <p className="text-night-light text-base py-4 text-center">Keine neuen Songs in {year}.</p>
+          <p className="text-night-light text-base py-4 text-center">No new songs in {year}.</p>
         ) : (
           <div className="space-y-0.5">
             {data.map((t, i) => (
@@ -69,7 +69,7 @@ export function TrackDiscoveries({ year }: { year: number }) {
                   right={
                     <span className="tabular-nums">
                       {formatNumber(t.plays)}{" "}
-                      <span className="text-night-light text-sm">Streams</span>
+                      <span className="text-night-light text-sm">streams</span>
                     </span>
                   }
                 />

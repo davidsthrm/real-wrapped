@@ -2,7 +2,7 @@ import { NextResponse } from "../next-shim";
 import { query } from "@/lib/db";
 
 /**
- * Längste Streak (Tage in Folge mit Musik) und längste Pause.
+ * Longest streak (days in a row with music) and longest break.
  */
 export async function GET() {
   const days = await query<{ day: string }>(`

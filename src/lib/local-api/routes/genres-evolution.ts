@@ -2,8 +2,8 @@ import { NextResponse } from "../next-shim";
 import { query } from "@/lib/db";
 
 /**
- * Wie sich deine sechs meistgehörten Genres über die Jahre verschieben:
- * pro Jahr der Anteil der Plays von Artists mit diesem Genre (in %).
+ * How your six most played genres shift over the years: per year, the share
+ * of plays by artists with that genre (in %). Empty in this version.
  */
 export async function GET() {
   const rows = await query<{ year: number; genre: string; share: number }>(`

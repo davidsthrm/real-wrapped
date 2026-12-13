@@ -36,8 +36,8 @@ export function Discoveries({ year }: { year: number }) {
 
   return (
     <div className="glass-card p-6 flex flex-col h-full">
-      <SectionTitle subtitle={`${year} zum ersten Mal gehört`}>
-        Neue Lieblings-Artists
+      <SectionTitle subtitle={`First played in ${year}`}>
+        New favorite artists
       </SectionTitle>
 
       <div className="flex-1">
@@ -49,7 +49,7 @@ export function Discoveries({ year }: { year: number }) {
           </div>
         ) : data.length === 0 ? (
           <p className="text-night-light text-base py-4 text-center">
-            Keine neuen Entdeckungen in {year}.
+            No new discoveries in {year}.
           </p>
         ) : (
           <div className="space-y-0.5">
@@ -72,12 +72,12 @@ export function Discoveries({ year }: { year: number }) {
                   <div className="flex-1 min-w-0">
                     <div className="font-medium truncate">{d.artist_name}</div>
                     <div className="text-sm text-night-light truncate">
-                      {d.followers != null ? `${formatNumber(d.followers)} Follower` : "Artist"}
+                      {d.followers != null ? `${formatNumber(d.followers)} followers` : "Artist"}
                     </div>
                   </div>
                   <div className="text-base flex-shrink-0 tabular-nums">
                     {formatNumber(d.plays)}{" "}
-                    <span className="text-night-light text-sm">Streams</span>
+                    <span className="text-night-light text-sm">streams</span>
                   </div>
                 </Link>
               </motion.div>

@@ -1,0 +1,9 @@
+# notice
+
+**Your data.** real wrapped reads the "Extended streaming history" that Spotify sends you on request. The file is read in your browser; only time, milliseconds played, track, artist, album, track URI, shuffle and skipped are kept, and they are stored in your browser's IndexedDB until you delete them. Nothing is uploaded. The site loads only its own files.
+
+**Sample data.** The sample history is generated in the browser from a fixed seed (`src/lib/data/sample.ts`). Its artists, albums and songs are invented.
+
+**Spotify.** real wrapped is not affiliated with, endorsed or sponsored by Spotify. Spotify is a trademark of Spotify AB. The site does not use the Spotify API.
+
+**Software.** Code under the MIT licence (`LICENSE`). It uses DuckDB-WASM (MIT), Apache Arrow (Apache-2.0), fflate (MIT), Next.js (MIT), React (MIT), Recharts (MIT), Framer Motion (MIT) lucide icons (ISC), clsx, tailwind-merge, date-fns and fast-average-color (all MIT).

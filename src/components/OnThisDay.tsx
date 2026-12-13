@@ -45,9 +45,9 @@ export function OnThisDay() {
       >
         <div className="min-w-0">
           <div className="min-w-0">
-            <h2 className="text-xl font-semibold tracking-tight">An diesem Tag</h2>
+            <h2 className="text-xl font-semibold tracking-tight">On this day</h2>
             <p className="text-night-light text-sm mt-1">
-              Der {data.date} in früheren Jahren
+              {data.date} in past years
             </p>
           </div>
         </div>

@@ -41,7 +41,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
   const whereClause = `(track_id = '${escId}' OR track_uri = '${escUri}')`;
   const validWhereClause = `${whereClause} AND ms_played >= 30000`;
 
-  // Cover, Länge etc. aus den beim Import gecachten Spotify-Daten
+  // Cover, length etc. from the metadata table, which is empty in this version
   const [meta] = await query<{
     image_url: string | null;
     duration_ms: number | null;
@@ -53,7 +53,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
     WHERE track_id = '${escId}' AND name IS NOT NULL
   `);
 
-  // Vollständigkeit gegen die echte Tracklänge; ohne Metadaten gegen den längsten Play
+  // Completion against the real track length; without metadata, against the longest play
   const fullLength = meta?.duration_ms
     ? String(Number(meta.duration_ms))
     : `(SELECT NULLIF(MAX(ms_played), 0) FROM streams WHERE ${validWhereClause})`;

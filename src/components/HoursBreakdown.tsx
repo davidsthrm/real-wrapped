@@ -16,8 +16,8 @@ interface Data {
   byHour: Array<{ hour: number; hours: number }>;
 }
 
-const DAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
-const hoursLabel = (v: number): [string, string] => [`${formatNumber(Math.round(v))} h`, "Hörzeit"];
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const hoursLabel = (v: number): [string, string] => [`${formatNumber(Math.round(v))} h`, "Listening time"];
 
 export function HoursBreakdown() {
   const [data, setData] = useState<Data | null>(null);
@@ -31,7 +31,7 @@ export function HoursBreakdown() {
 
   if (!data) {
     return (
-      <StatsListLayout title="Hörzeit">
+      <StatsListLayout title="Listening time">
         <div className="h-72 glass-card animate-pulse" />
       </StatsListLayout>
     );
@@ -45,11 +45,11 @@ export function HoursBreakdown() {
 
   return (
     <StatsListLayout
-      title="Hörzeit"
-      subtitle={`${formatNumber(Math.round(totalHours))} Stunden, das sind ${Math.round(totalHours / 24)} Tage am Stück`}
+      title="Listening time"
+      subtitle={`${formatNumber(Math.round(totalHours))} hours, that's ${Math.round(totalHours / 24)} days nonstop`}
     >
       <div className="glass-card p-6">
-        <SectionTitle subtitle="Stunden">Pro Jahr</SectionTitle>
+        <SectionTitle subtitle="Hours">Per year</SectionTitle>
         <div className="h-64">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data.byYear} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
@@ -65,7 +65,7 @@ export function HoursBreakdown() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="glass-card p-6">
-          <SectionTitle subtitle="Stunden">Pro Wochentag</SectionTitle>
+          <SectionTitle subtitle="Hours">Per weekday</SectionTitle>
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={weekdayData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
@@ -80,7 +80,7 @@ export function HoursBreakdown() {
         </div>
 
         <div className="glass-card p-6">
-          <SectionTitle subtitle="Stunden">Pro Tageszeit</SectionTitle>
+          <SectionTitle subtitle="Hours">Per hour of day</SectionTitle>
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.byHour} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
@@ -95,7 +95,7 @@ export function HoursBreakdown() {
                 <Tooltip
                   {...tooltipProps}
                   formatter={hoursLabel}
-                  labelFormatter={(h: number) => `${h}:00 Uhr`}
+                  labelFormatter={(h: number) => `${h}:00`}
                 />
                 <Bar dataKey="hours" {...barProps} />
               </BarChart>
