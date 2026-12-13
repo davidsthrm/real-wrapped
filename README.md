@@ -26,6 +26,8 @@ The lab so far exists only in my own version, shown here with my history: every 
 
 A real 7 MB export of about 110,000 streams is read in under half a second, and what gets stored holds eight fields per stream and no IP address.
 
+**answer:** in the sample history, 2025 holds 25,501 minutes of listening from January 1 to December 31, and 3,606 of them come after November 15, where Wrapped stops counting.
+
 <sub>v1, lab next, dev notes in docs/dev.md<br>
 next.js, typescript, duckdb-wasm, apache arrow<br>
 not affiliated with Spotify, third-party licences in NOTICE.md</sub>
