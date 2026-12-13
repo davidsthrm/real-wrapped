@@ -64,11 +64,11 @@ function Welcome() {
     <main className="max-w-2xl mx-auto px-5 pt-16 md:pt-24 pb-24">
       <Wordmark className="text-3xl md:text-4xl" />
       <h1 className="mt-10 text-2xl md:text-3xl font-semibold tracking-tight">
-        what does your music actually sound like?
+        what did you really listen to all year?
       </h1>
       <p className="mt-4 text-lg text-white/70 leading-relaxed">
-        Drop your Spotify streaming history here and get a dashboard and a year review for every year
-        since your account began.
+        Drop your Spotify streaming history here and get a dashboard and a review of every calendar
+        year since your account began, January to December.
       </p>
 
       <div

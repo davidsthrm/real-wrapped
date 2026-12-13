@@ -9,7 +9,7 @@ import type { Metadata, Viewport } from "next";
 
 export const metadata: Metadata = {
   title: "real wrapped",
-  description: "what does your music actually sound like? Your whole Spotify history, read in your browser.",
+  description: "what did you really listen to all year? Your whole Spotify history, read in your browser.",
   appleWebApp: { capable: true, title: "real wrapped", statusBarStyle: "black-translucent" },
 };
 

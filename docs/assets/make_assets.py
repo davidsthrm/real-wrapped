@@ -1,6 +1,7 @@
-"""README visuals in light and dark: the hero and the hand-drawn sketch of how the data flows.
+"""README visuals in light and dark: the hero and two hand-drawn sketches, how the data
+flows and the lab that comes next.
 
-The hero's bars are the sample history's listening hours by hour of day, from
+The hero's bars are the sample history's listening hours per month of one year, from
 `npx tsx docs/assets/sample-stats.ts`, so run it from a checkout with `npm install` done.
 Text is drawn as outlines from Geist (fonts/, SIL OFL 1.1), so the SVGs need no font at
 view time. Needs fontTools (pip install fonttools).
@@ -110,27 +111,38 @@ def hero(t: dict, stats: dict) -> str:
     W, H, L, R = 1280, 640, 96, 1184
     body = [
         text("real wrapped", L, 104, 24, t["quiet"]),
-        text("what does your music", L, 196, 62, t["ink"]),
-        text("actually sound like?", L, 272, 62, t["ink"]),
-        text("all about listening, embeddings and design.", L, 330, 28, t["quiet"]),
+        text("what did you really listen", L, 196, 62, t["ink"]),
+        text("to all year?", L, 272, 62, t["ink"]),
+        text("all about your own numbers, the whole year and latent space.", L, 330, 28, t["quiet"]),
     ]
-    # listening by hour of day, drawn like a level meter
-    hours = stats["hoursByHour"]
-    top, bottom = 400, 540
-    gap = 8
-    bar = (R - L - gap * 23) / 24
-    peak = max(hours)
-    for i, v in enumerate(hours):
+    # one calendar year of the sample history, hours per month
+    months = stats["hoursByMonth"]
+    gap = 16
+    bar = (R - L - gap * 11) / 12
+    x_of = lambda m: L + m * (bar + gap)
+
+    # real wrapped counts January 1 to December 31
+    body.append(text("real wrapped, January 1 to December 31", L, 376, 18, ACCENT))
+    body.append(f'<path d="M{L} 396 V388 H{R} V396" fill="none" stroke="{ACCENT}" stroke-width="2.5" '
+                f'stroke-linecap="round" stroke-linejoin="round"/>')
+    # Wrapped comes out in early December; where its window ends is drawn as fading out
+    oct_end = x_of(9) + bar
+    body.append(text("Wrapped, out in early December", L, 414, 18, t["quiet"]))
+    body.append(f'<path d="M{L} 432 V424 H{x_of(9):.1f}" fill="none" stroke="{t["quiet"]}" stroke-width="2.5" '
+                f'stroke-linecap="round" stroke-linejoin="round"/>')
+    body.append(f'<path d="M{x_of(9):.1f} 424 H{x_of(10) + bar / 2:.1f}" fill="none" stroke="{t["quiet"]}" '
+                f'stroke-width="2.5" stroke-linecap="round" stroke-dasharray="3 9"/>')
+
+    top, bottom = 446, 548
+    peak = max(months)
+    for m, v in enumerate(months):
         h = max(6, (bottom - top) * v / peak)
-        x = L + i * (bar + gap)
-        body.append(f'<rect x="{x:.1f}" y="{bottom - h:.1f}" width="{bar:.1f}" height="{h:.1f}" rx="5" '
+        body.append(f'<rect x="{x_of(m):.1f}" y="{bottom - h:.1f}" width="{bar:.1f}" height="{h:.1f}" rx="5" '
                     f'fill="{ACCENT}"/>')
-    for hr in (0, 6, 12, 18):
-        x = L + hr * (bar + gap) + bar / 2
-        body.append(text(f"{hr}:00", x, 570, 18, t["quiet"], "middle"))
-    body.append(text(f"sample history: {stats['streams']:,} streams by hour of day, read in the browser",
+        body.append(text("JFMAMJJASOND"[m], x_of(m) + bar / 2, 574, 18, t["quiet"], "middle"))
+    body.append(text(f"sample history, {stats['year']}: hours of listening per month, read in the browser",
                      L, 612, 20, t["quiet"]))
-    return svg(W, H, body, t["paper"], "what does your music actually sound like?")
+    return svg(W, H, body, t["paper"], "what did you really listen to all year?")
 
 
 # ---------------------------------------------------------------- hand-drawn: how the data flows
@@ -166,11 +178,68 @@ def flow(t: dict) -> str:
     body.append(s.arrow(920, 225, 990, 225, ink))
     body.append(s.box(1000, 170, 210, 110, ACCENT))
     body.append(text("dashboard", 1105, 212, 24, ACCENT, "middle"))
-    body.append(text("and a year review", 1105, 244, 17, quiet, "middle"))
-    body.append(text("for every year", 1105, 266, 17, quiet, "middle"))
+    body.append(text("and a review of", 1105, 244, 17, quiet, "middle"))
+    body.append(text("every calendar year", 1105, 266, 17, quiet, "middle"))
 
-    body.append(text("nothing is uploaded", 1210, 345, 20, ACCENT, "end"))
+    body.append(text("your data never leaves the browser", 1210, 345, 20, ACCENT, "end"))
     return svg(W, H, body, t["paper"], "how real wrapped reads your history")
+
+
+# ---------------------------------------------------------------- hand-drawn: the lab, next
+def lab(t: dict) -> str:
+    W, H = 1280, 520
+    s = Sketch(seed=11)
+    rng = random.Random(5)
+    ink, quiet, faint = t["ink"], t["quiet"], t["faint"]
+    body = [text("next: the lab", 40, 64, 26, ink),
+            text("not built yet, this is the plan", 40, 96, 18, quiet)]
+
+    # the open catalog
+    body.append(s.box(40, 190, 250, 140, ink))
+    body.append(text("AcousticBrainz", 165, 236, 24, ink, "middle"))
+    body.append(text("open catalog (CC0)", 165, 268, 17, quiet, "middle"))
+    body.append(text("tempo, key, timbre, mood", 165, 296, 17, quiet, "middle"))
+    body.append(s.arrow(300, 260, 380, 260, ink))
+
+    # one vector per song
+    body.append(s.box(390, 190, 200, 140, ink))
+    body.append(text("one vector", 490, 236, 24, ink, "middle"))
+    body.append(text("per song, from", 490, 268, 17, quiet, "middle"))
+    body.append(text("how it sounds", 490, 290, 17, quiet, "middle"))
+    body.append(s.arrow(600, 260, 680, 260, ink))
+
+    # the latent space, drawn as a map
+    body.append(s.box(690, 40, 550, 440, ACCENT, dash="10 9"))
+    clusters = [(800, 150, "calm"), (1110, 140, "danceable"), (830, 380, "acoustic"), (1100, 390, "loud, fast")]
+    mine = []
+    for cx, cy, label in clusters:
+        for _ in range(26):
+            x, y = cx + rng.gauss(0, 32), cy + rng.gauss(0, 22)
+            if not (705 < x < 1225 and 55 < y < 465):
+                continue
+            yours = rng.random() < 0.35
+            r = 5 if yours else 4
+            body.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{ink if yours else faint}"'
+                        + ("" if yours else f' stroke="{quiet}" stroke-width="1"') + "/>")
+            if yours:
+                mine.append((x, y))
+        body.append(text(label, cx, cy - 74, 17, quiet, "middle"))
+    # one song in the danceable cluster and its nearest neighbours
+    sx, sy = 1110, 140
+    near = sorted(mine, key=lambda p: math.hypot(p[0] - sx, p[1] - sy))[:4]
+    for x, y in near:
+        body.append(s.line(sx, sy, x, y, ACCENT, width=1.6, rough=0.5))
+    body.append(f'<circle cx="{sx}" cy="{sy}" r="9" fill="{ACCENT}"/>')
+    body.append(s.line(1090, 170, 1010, 236, ACCENT, width=1.6, rough=1))
+    body.append(text("a song you play a lot,", 1000, 258, 17, ACCENT, "end"))
+    body.append(text("its neighbours sound alike", 1000, 280, 17, ACCENT, "end"))
+
+    # legend
+    body.append(f'<circle cx="52" cy="420" r="5" fill="{ink}"/>')
+    body.append(text("songs in your history", 66, 426, 17, quiet))
+    body.append(f'<circle cx="52" cy="450" r="4" fill="{faint}" stroke="{quiet}" stroke-width="1"/>')
+    body.append(text("songs you have not heard", 66, 456, 17, quiet))
+    return svg(W, H, body, t["paper"], "next: the lab, songs as points in a latent space")
 
 
 def main():
@@ -178,7 +247,8 @@ def main():
     for name, t in THEMES.items():
         (HERE / f"hero-{name}.svg").write_text(hero(t, stats))
         (HERE / f"how-{name}.svg").write_text(flow(t))
-    print("wrote hero and how, light and dark", stats["streams"], "streams")
+        (HERE / f"lab-{name}.svg").write_text(lab(t))
+    print("wrote hero, how and lab, light and dark", stats["streams"], "streams")
 
 
 if __name__ == "__main__":

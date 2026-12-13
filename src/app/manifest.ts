@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "real wrapped",
     short_name: "real wrapped",
-    description: "what does your music actually sound like?",
+    description: "what did you really listen to all year?",
     start_url: `${BASE}/`,
     display: "standalone",
     background_color: "#050505",
