@@ -20,7 +20,7 @@ Everything happens in your browser. The zip is unpacked and queried there with D
 
 <img src="docs/assets/lab-demo.gif" alt="The lab in my own version: a map of every song I have played, colored by genre. One song is picked, lines run to the songs that sound most like it, and hovering shows their covers." width="100%">
 
-The lab so far exists only in my own version, shown here with my history: every song is a point placed by how it sounds, and each song lists the ones that sound closest to it. The public lab is next and will use the open AcousticBrainz catalog. Until then the public version has the dashboard, the year review and the sample history, without covers.
+The lab so far exists only in my own version, shown here with my history: every song is a point placed by how it sounds, and each song lists the ones that sound closest to it. The public lab is next and will use the open AcousticBrainz catalog. Until then the public version has the dashboard, the year review and the sample history, without covers. Covers and the player come from Spotify's API in my version; [docs/dev.md](docs/dev.md#build-the-spotify-part-yourself) says why this one can't and how to add them yourself.
 
 <img src="docs/assets/lab-covers.png" alt="One song's panel in my own version: the sound tags the model hears in it and the eight songs from my library that sound most like it, with covers and play counts." width="100%">
 
