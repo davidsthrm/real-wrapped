@@ -28,7 +28,7 @@ export default function AppleIcon() {
               width: 9,
               height: Math.round(barShare(value) * 92),
               borderRadius: 4,
-              background: "#7B61FF",
+              background: "#1DB954",
             }}
           />
         ))}

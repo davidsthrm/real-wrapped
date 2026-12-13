@@ -13,6 +13,10 @@ const frames = fs.mkdtempSync(path.join(process.env.TMPDIR ?? "/tmp", "rw-demo-"
 
 const browser = await chromium.launch({ channel: "chrome" });
 const page = await browser.newPage({ viewport: { width: 1100, height: 760 }, deviceScaleFactor: 1 });
+// hide the Next.js dev indicator, which `npm run dev` shows in a corner
+await page.addInitScript(() => document.addEventListener("DOMContentLoaded", () => {
+  const st = document.createElement("style"); st.textContent = "nextjs-portal{display:none!important}"; document.head.append(st);
+}));
 await page.goto(url);
 await page.getByRole("button", { name: "Try with sample data" }).waitFor();
 await page.waitForTimeout(600);

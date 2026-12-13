@@ -24,11 +24,13 @@ UPM = FONT["head"].unitsPerEm
 
 # Style guide section 3. Dark images have no background of their own, so they sit on
 # GitHub's dark page; in dark, sketch lines are ink and accent shapes are 20 % fills.
+# Accent is the app's green #1DB954 (7.3:1 on #0D1117); on light paper that green is 2.5:1,
+# so light uses #14833B, the same hue darker (4.6:1 on #FAFAF7).
 THEMES = {
     "light": {"paper": "#FAFAF7", "ink": "#1A1A1A", "quiet": "#8A8A85", "faint": "#E6E6E0",
-              "accent": "#7B61FF", "dark": False},
+              "accent": "#14833B", "dark": False},
     "dark": {"paper": None, "ink": "#E6EDF3", "quiet": "#8B949E", "faint": "#30363D",
-             "accent": "#9D8BFF", "dark": True},
+             "accent": "#1DB954", "dark": True},
 }
 
 

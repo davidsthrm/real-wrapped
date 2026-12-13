@@ -38,7 +38,7 @@ const config: Config = {
     },
     extend: {
       colors: {
-        accent: { DEFAULT: "#7B61FF", bright: "#9580FF" },
+        accent: { DEFAULT: "#1DB954", bright: "#1ED760" },
         night: { black: "#101110", dark: "#050505", gray: "#535353", light: "#A7A7A7" },
       },
       fontFamily: {

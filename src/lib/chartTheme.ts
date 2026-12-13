@@ -3,7 +3,7 @@
  * quiet axes and grid lines.
  */
 
-export const ACCENT = "#7B61FF";
+export const ACCENT = "#1DB954";
 
 export const axisProps = {
   stroke: "rgba(255,255,255,0.4)",

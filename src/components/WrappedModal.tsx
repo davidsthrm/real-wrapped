@@ -115,8 +115,8 @@ interface Palette {
   accent: string;
 }
 
-/** No image (always the case in this version) or a gray cover: neutral dark with a purple accent */
-const NEUTRAL: Palette = { bg: "#121212", accent: "#9580FF" };
+/** No image (always the case in this version) or a gray cover: neutral dark with a green accent */
+const NEUTRAL: Palette = { bg: "#121212", accent: "#1ED760" };
 
 /**
  * A cover's main color becomes the slide's backdrop: same hue, dark enough

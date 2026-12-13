@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <!-- real wrapped: same bars as src/components/Logo.tsx -->
   <rect width="512" height="512" rx="114" fill="#0b0c0b"/>
-  <g fill="#7B61FF">
+  <g fill="#1DB954">
     <rect x="106.0" y="297.6" width="26" height="88.4" rx="11"/>
     <rect x="140.2" y="235.2" width="26" height="150.8" rx="11"/>
     <rect x="174.5" y="172.8" width="26" height="213.2" rx="11"/>

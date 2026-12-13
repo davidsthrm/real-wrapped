@@ -17,7 +17,7 @@ export interface PosterData {
 
 const W = 1080;
 const H = 1350;
-const ACCENT = "#7B61FF";
+const ACCENT = "#1DB954";
 const FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif';
 const number = new Intl.NumberFormat("en-US");
 
@@ -90,8 +90,8 @@ export async function renderPoster(data: PosterData): Promise<Blob> {
   ctx.fillRect(0, 0, W, H);
   const glow = (x: number, y: number, r: number, alpha: number) => {
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, `rgba(123,97,255,${alpha})`);
-    g.addColorStop(1, "rgba(123,97,255,0)");
+    g.addColorStop(0, `rgba(29,185,84,${alpha})`);
+    g.addColorStop(1, "rgba(29,185,84,0)");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
   };

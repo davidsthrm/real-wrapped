@@ -18,7 +18,7 @@ const DAYS_FULL = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Satu
 /** Color strength for a share of 0–1: one color, faint → strong. */
 export function heat(strength: number): string {
   if (strength <= 0) return "rgba(255,255,255,0.045)";
-  return `rgba(123,97,255,${0.14 + Math.min(strength, 1) * 0.86})`;
+  return `rgba(29,185,84,${0.14 + Math.min(strength, 1) * 0.86})`;
 }
 
 export function Heatmap() {
