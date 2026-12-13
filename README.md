@@ -4,7 +4,7 @@
 </picture>
 
 ## real wrapped
-**what does your music actually sound like?**
+**what does your music actually sound like?**<br>
 all about listening, embeddings and design.
 
 <img src="docs/assets/demo.gif" alt="the sample history turns into a dashboard and a year review" width="100%">
