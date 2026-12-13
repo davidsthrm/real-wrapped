@@ -22,4 +22,4 @@ A real 7 MB export of about 110,000 streams is read in under half a second, and 
 
 <sub>v1, lab in progress, dev notes in docs/dev.md<br>
 next.js, typescript, duckdb-wasm, apache arrow<br>
-not affiliated with Spotify, licences in NOTICE.md</sub>
+not affiliated with Spotify, third-party licences in NOTICE.md</sub>

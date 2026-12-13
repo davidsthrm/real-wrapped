@@ -6,4 +6,6 @@
 
 **Spotify.** real wrapped is not affiliated with, endorsed or sponsored by Spotify. Spotify is a trademark of Spotify AB. The site does not use the Spotify API.
 
-**Software.** Code under the MIT licence (`LICENSE`). It uses DuckDB-WASM (MIT), Apache Arrow (Apache-2.0), fflate (MIT), Next.js (MIT), React (MIT), Recharts (MIT), Framer Motion (MIT) lucide icons (ISC), clsx, tailwind-merge, date-fns and fast-average-color (all MIT).
+**Software.** real wrapped uses DuckDB-WASM (MIT), Apache Arrow (Apache-2.0), fflate (MIT), Next.js (MIT), React (MIT), Recharts (MIT), Framer Motion (MIT), lucide icons (ISC), clsx, tailwind-merge, date-fns and fast-average-color (all MIT).
+
+**Fonts.** The README pictures draw their text as outlines of Geist (`docs/assets/fonts/`), SIL Open Font License 1.1, see `docs/assets/fonts/OFL.txt`.
