@@ -26,8 +26,17 @@ Detail pages are `/track?id=`, `/artist?name=`, `/album?id=`, so every page can 
 
 ## not in this version
 
-- covers, artist images, genres, release years: they came from the Spotify Web API, which a static site without a server can't use (development mode is limited to the app owner plus five users). `track_metadata` and the image and genre columns stay empty; the UI hides what depends on them.
-- the lab (audio map): the README shows it from the private version; the public one is next, with an open reference catalog built from AcousticBrainz (CC0) data.
+My own version signs in to Spotify. Through the Spotify Web API it shows covers and artist images, fills in genres and release years, and has a player that starts a song on one of your devices and shows what is playing. A public site can't offer that:
+
+- since 8 December 2026 an app in development mode allows its owner plus five users, and the owner needs Spotify Premium
+- the batch endpoints that fetched covers and artists for many songs in one request are gone, so a history of thousands of songs means thousands of single requests
+- the player remote-controls Spotify Connect, which works only for Premium accounts
+
+So here `track_metadata` and the image and genre columns stay empty, and the UI hides what depends on them.
+
+If you clone it and have Premium, you could register your own app in the Spotify developer dashboard and sign in with your own client ID; for one person those limits hardly matter. This version doesn't contain that code yet. Bringing your own client ID (sign-in, player, covers) is planned, not built.
+
+The lab (audio map) is also missing: the README shows it from the private version. The public one is next, with an open reference catalog built from AcousticBrainz (CC0) data.
 
 ## deploy
 
