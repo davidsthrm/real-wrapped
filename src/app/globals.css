@@ -1,0 +1,834 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ────────────────────────────────────────────────────────────────
+   Design-System: Schwarz, Spotify-Grün, Liquid Glass.
+   Schrift und Ecken folgen dem festen Raster in tailwind.config.ts
+   (sechs Textgrößen, vier Schaugrößen; Radien 4 / 10 / 16 / 28).
+   Wie bei Apple: Inhalte liegen auf ruhigen, deckenden Flächen
+   (.glass-card). Glas mit backdrop-filter gehört nur der Bedienebene,
+   die darüber schwebt — Leisten, Tab-Bar, Player, Sheets, Menüs.
+   ──────────────────────────────────────────────────────────────── */
+
+:root {
+  --bg: #050505;
+  /* Deckende Inhaltsfläche und ihr Hover-Zustand */
+  --surface: #121312;
+  --surface-hover: #181918;
+  --accent: 123, 97, 255;
+  --ink: rgba(255, 255, 255, 0.92);
+  --ink-2: rgba(255, 255, 255, 0.6);
+  --ink-3: rgba(255, 255, 255, 0.5);
+  --hairline: rgba(255, 255, 255, 0.08);
+  --radius-panel: 28px;
+  --radius-inset: 16px;
+  --radius-control: 10px;
+  /* Abstand der Tab-Bar zur Unterkante: auf dem iPhone knapp über dem
+     Home-Balken wie in iOS, sonst 10 px. Siehe TabBar */
+  --tab-bottom: max(0.625rem, calc(env(safe-area-inset-bottom) - 0.75rem));
+  /* Platz, den die Tab-Bar unten belegt — Handy und iPad hochkant */
+  --dock: calc(var(--tab-bottom) + 76px);
+  /* Ton-Knopf und Mini-Player schweben 8 px über der Tab-Bar, im dunklen
+     Boden der Seite, statt weiter oben mitten über dem Inhalt */
+  --float-bottom: calc(var(--dock) - 6px);
+  /* Platz am Seitenende für die Player-Leiste; nur gesetzt, solange sie offen ist (PlayerBar) */
+  --player-space: 0px;
+  color-scheme: dark;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --dock: 0px;
+    --float-bottom: 1rem;
+  }
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
+  /* Kein Gummiband am Seitenrand: In iOS ließ sich sonst die ganze Seite
+     samt Toolbar nach unten ziehen, wie eine Website statt einer App */
+  overscroll-behavior: none;
+  /* Kein grauer Kasten beim Antippen */
+  -webkit-tap-highlight-color: transparent;
+  /* Kein Zoomen mit zwei Fingern oder Doppeltipp: Safari übergeht dafür die
+     Angabe im Viewport, Wischen in beide Richtungen bleibt */
+  touch-action: pan-x pan-y;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Unter 16 px rückt iOS beim Tippen in ein Textfeld heran */
+@media (pointer: coarse) {
+  input:not([type="range"]):not([type="file"]):not([type="checkbox"]),
+  textarea {
+    font-size: 1rem !important;
+  }
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "ss01", "cv11";
+  letter-spacing: -0.006em;
+}
+
+::selection {
+  background: rgba(var(--accent), 0.35);
+}
+
+/* Dezente Overlay-Scrollbars wie auf dem Mac */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* In der Basis-Ebene: Felder mit eigenem Fokus-Stil (outline-none) bekommen keinen
+   zweiten, eckigen Rahmen; alles andere zeigt den Tastatur-Fokus weiter grün */
+@layer base {
+  :focus-visible {
+    outline: 2px solid rgba(var(--accent), 0.8);
+    outline-offset: 2px;
+  }
+}
+
+/* ── Liquid Glass ──────────────────────────────────────────────── */
+
+@layer components {
+  /* Inhaltsfläche: Karten, Panels — deckend, ohne Glas */
+  .glass-card {
+    position: relative;
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.055);
+  }
+
+  /* Glas der Bedienebene: Sheets, Dialoge, Paletten */
+  .glass-sheet {
+    position: relative;
+    border-radius: var(--radius-panel);
+    background:
+      radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 55%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.03) 100%);
+    -webkit-backdrop-filter: blur(30px) saturate(170%);
+    backdrop-filter: blur(30px) saturate(170%);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.13),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.045),
+      inset 0 -1px 0 0 rgba(0, 0, 0, 0.3),
+      0 24px 60px -28px rgba(0, 0, 0, 0.75);
+  }
+
+  /* Lichtkante: heller Rand oben links, der nach unten ausläuft */
+  .glass-sheet::before,
+  .glass-pill::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      140deg,
+      rgba(255, 255, 255, 0.34) 0%,
+      rgba(255, 255, 255, 0.06) 28%,
+      rgba(255, 255, 255, 0) 55%,
+      rgba(255, 255, 255, 0.1) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* Kapseln: Toolbar, Player, Chips, Felder */
+  .glass-pill {
+    position: relative;
+    border-radius: 999px;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.11) 0%,
+      rgba(255, 255, 255, 0.05) 100%
+    );
+    -webkit-backdrop-filter: blur(26px) saturate(180%);
+    backdrop-filter: blur(26px) saturate(180%);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+      0 12px 32px -14px rgba(0, 0, 0, 0.7);
+  }
+
+  /* Schwebende Leisten brauchen mehr Deckkraft, damit Text darauf lesbar bleibt */
+  .glass-bar {
+    background: linear-gradient(180deg, rgba(34, 36, 34, 0.72) 0%, rgba(18, 19, 18, 0.72) 100%);
+    -webkit-backdrop-filter: blur(34px) saturate(190%);
+    backdrop-filter: blur(34px) saturate(190%);
+  }
+
+  /* Boden unter der Tab-Bar: der Inhalt läuft nach unten ins Schwarz aus,
+     statt unter der Leiste weiter sichtbar zu sein */
+  /* Reicht bis über den Ton-Knopf (--float-bottom), damit auch der auf
+     abgedunkeltem Grund sitzt und keinen lesbaren Inhalt verdeckt */
+  .tab-scrim {
+    height: calc(var(--dock) + 3.5rem);
+    background: linear-gradient(
+      180deg,
+      rgba(5, 5, 5, 0) 0%,
+      rgba(5, 5, 5, 0.72) 38%,
+      rgba(5, 5, 5, 0.96) 70%,
+      var(--bg) 100%
+    );
+  }
+
+  /* Dasselbe oben: Unter Uhr und Akku läuft der Inhalt ins Schwarz aus,
+     statt beim Scrollen hinter der Statusleiste sichtbar zu bleiben */
+  .top-scrim {
+    height: calc(max(0.75rem, env(safe-area-inset-top)) + 26px);
+    background: linear-gradient(
+      0deg,
+      rgba(5, 5, 5, 0) 0%,
+      rgba(5, 5, 5, 0.85) 45%,
+      var(--bg) 100%
+    );
+  }
+
+  /* Eingelassene Fläche innerhalb einer Karte (kein eigener Blur) */
+  .glass-inset {
+    border-radius: var(--radius-inset);
+    background: rgba(255, 255, 255, 0.04);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.055);
+  }
+
+  /* Klickbare Flächen: leicht aufhellen statt hüpfen */
+  .card-hover,
+  .premium-hover {
+    transition:
+      background-color 220ms ease,
+      box-shadow 220ms ease,
+      transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  a.glass-card:hover,
+  .glass-card.is-interactive:hover {
+    background: var(--surface-hover);
+  }
+
+  /* Listenzeilen */
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: var(--radius-control);
+    padding: 0.5rem 0.75rem;
+    transition: background-color 160ms ease;
+  }
+  .row:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .row img {
+    transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .row:hover img {
+    transform: scale(1.08);
+  }
+  .row.is-current {
+    background: rgba(var(--accent), 0.14);
+    box-shadow: inset 0 0 0 1px rgba(var(--accent), 0.35);
+  }
+
+  /* Runder Play-Button in Listen */
+  .play-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: rgb(var(--accent));
+    color: #000;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      0 6px 16px -6px rgba(var(--accent), 0.7);
+    transition:
+      transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 160ms ease;
+  }
+  .play-btn:hover {
+    transform: scale(1.08);
+  }
+  .play-btn:active {
+    transform: scale(0.96);
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    background: rgb(var(--accent));
+    color: #000;
+    font-weight: 600;
+    padding: 0.5rem 1.1rem;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.4),
+      0 10px 24px -10px rgba(var(--accent), 0.75);
+    transition:
+      transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      filter 160ms ease;
+  }
+  .btn-primary:hover {
+    filter: brightness(1.08);
+    transform: scale(1.02);
+  }
+  .btn-primary:active {
+    transform: scale(0.98);
+  }
+
+  /* Segmentierte Auswahl (wie NSSegmentedControl) */
+  .segmented {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    font-size: 0.8125rem;
+  }
+  .segmented > button {
+    border-radius: 999px;
+    /* 32 px hoch, mit dem Rahmen der Gruppe 38 px Tippfläche */
+    min-height: 32px;
+    padding: 0.3rem 0.85rem;
+    color: var(--ink-2);
+    transition:
+      color 160ms ease,
+      background-color 160ms ease;
+    white-space: nowrap;
+  }
+  .segmented > button:hover {
+    color: var(--ink);
+  }
+  .segmented > button[aria-pressed="true"] {
+    background: rgba(255, 255, 255, 0.92);
+    color: #000;
+    font-weight: 600;
+    box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Auswahlfeld als Glas-Kapsel */
+  .select-pill {
+    appearance: none;
+    -webkit-appearance: none;
+    border-radius: 999px;
+    padding: 0.4rem 2rem 0.4rem 0.9rem;
+    font-size: 0.8125rem;
+    color: var(--ink);
+    cursor: pointer;
+    background-color: rgba(255, 255, 255, 0.07);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ffffff99' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+    transition: background-color 160ms ease;
+  }
+  .select-pill:hover {
+    background-color: rgba(255, 255, 255, 0.11);
+  }
+  /* Ein gesetzter Filter ist auf einen Blick zu erkennen */
+  .select-pill.is-active {
+    background-color: rgba(var(--accent), 0.18);
+    box-shadow: inset 0 0 0 1px rgba(var(--accent), 0.55);
+    font-weight: 500;
+  }
+  .select-pill option,
+  .select-pill optgroup {
+    background: #161716;
+    color: #fff;
+  }
+
+  /* Textfeld */
+  .field {
+    width: 100%;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+    color: var(--ink);
+    transition:
+      background-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+  .field::placeholder {
+    color: var(--ink-3);
+  }
+  .field:focus {
+    outline: none;
+    background: rgba(255, 255, 255, 0.09);
+    box-shadow:
+      inset 0 0 0 1px rgba(var(--accent), 0.6),
+      0 0 0 4px rgba(var(--accent), 0.14);
+  }
+
+  /* Kurzmeldung („Spielt auf …“) */
+  .toast {
+    border-radius: 999px;
+    padding: 0.45rem 0.95rem;
+    font-size: 0.8125rem;
+    color: var(--ink);
+    background: rgba(26, 28, 26, 0.82);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+      0 14px 34px -12px rgba(0, 0, 0, 0.8);
+  }
+
+  /* Kleine Beschriftung über einem Wert */
+  .label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+
+  /* Fortschrittsbalken */
+  .meter {
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.09);
+    overflow: hidden;
+  }
+  .meter > * {
+    height: 100%;
+    border-radius: 999px;
+    background: rgb(var(--accent));
+  }
+
+  /* Skeleton */
+  .skeleton {
+    border-radius: var(--radius-control);
+    background: rgba(255, 255, 255, 0.05);
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+}
+
+/* ── Seek-Slider im Player ─────────────────────────────────────── */
+
+.seek {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  cursor: pointer;
+  background: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0.9) var(--pct, 0%),
+    rgba(255, 255, 255, 0.16) var(--pct, 0%)
+  );
+}
+.seek:hover {
+  background: linear-gradient(
+    to right,
+    rgb(var(--accent)) var(--pct, 0%),
+    rgba(255, 255, 255, 0.16) var(--pct, 0%)
+  );
+}
+.seek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.seek:hover::-webkit-slider-thumb,
+.seek:focus-visible::-webkit-slider-thumb {
+  opacity: 1;
+}
+.seek::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+
+/* ── Animationen ───────────────────────────────────────────────── */
+
+/* Cover-Wand im Hero: läuft endlos durch, hält unter dem Mauszeiger an */
+.cover-wall {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 30%),
+    linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 30%),
+    linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+  mask-composite: intersect;
+}
+.cover-wall-x {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+.cover-track {
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+.cover-track-y {
+  animation-name: cover-scroll-y;
+}
+.cover-track-x {
+  animation-name: cover-scroll-x;
+}
+.cover-wall:hover .cover-track,
+.cover-wall:focus-within .cover-track {
+  animation-play-state: paused;
+}
+/* Um eine Kopie der Liste weiter, inklusive des halben Abstands (gap 0.75rem) */
+@keyframes cover-scroll-y {
+  to {
+    transform: translateY(calc(-50% - 0.375rem));
+  }
+}
+@keyframes cover-scroll-x {
+  to {
+    transform: translateX(calc(-50% - 0.375rem));
+  }
+}
+/* Kalender: die Tage füllen sich Woche für Woche. Nur "backwards", damit
+   Hover danach wieder skalieren darf */
+.day-in {
+  animation: day-in 360ms var(--ease-out) backwards;
+}
+@keyframes day-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+/* Ohne Bewegung: sofort alle Tage, keine gestaffelte Verzögerung */
+@media (prefers-reduced-motion: reduce) {
+  .day-in {
+    animation: none;
+  }
+}
+/* Entdecken: die Platte hinter der Hülle des besten Tipps. Läuft der Song,
+   gleitet sie heraus (Zustand: spielt) und dreht sich wie auf 33 ⅓ */
+.vinyl {
+  position: absolute;
+  top: 4%;
+  bottom: 4%;
+  right: 0;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle, transparent 0 31%, #0b0b0b 31.5% 33%, transparent 33.5%),
+    repeating-radial-gradient(circle, #121212 0 1.5px, #1c1c1c 1.5px 3px);
+  box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transform: translateX(45%);
+  transition: transform 600ms var(--ease-drawer);
+}
+.vinyl-out {
+  transform: translateX(70%);
+}
+.vinyl-label {
+  position: absolute;
+  inset: 33%;
+  width: 34%;
+  height: 34%;
+  border-radius: 999px;
+  object-fit: cover;
+  animation: vinyl-spin 1.8s linear infinite;
+  animation-play-state: paused;
+}
+.vinyl-out .vinyl-label {
+  animation-play-state: running;
+}
+@keyframes vinyl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* Der Tipp kommt beim Laden und nach „Nächster Tipp“ */
+.featured-in {
+  animation: featured-in 400ms var(--ease-out) both;
+}
+@keyframes featured-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+/* Neue Spitze nach einem Filterwechsel blendet ein */
+.drift-in {
+  animation: drift-in 250ms var(--ease-out) both;
+}
+@keyframes drift-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Fortschrittsbalken, solange ein Schritt keinen Zähler meldet */
+@keyframes indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+@keyframes soundwave {
+  0%,
+  100% {
+    height: 25%;
+  }
+  50% {
+    height: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Ohne backdrop-filter (ältere Browser) bleiben die Flächen lesbar */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-sheet,
+  .glass-pill {
+    background: rgba(28, 30, 28, 0.94);
+  }
+  .toast,
+  .glass-bar {
+    background: rgba(24, 26, 24, 0.98);
+  }
+}
+
+/* Startbildschirm der installierten App, siehe LaunchScreen.tsx */
+.launch {
+  display: none;
+}
+@media (display-mode: standalone) {
+  .launch {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    background: #050505;
+    animation: launch-out 0.3s ease 4s forwards;
+  }
+}
+.launch.is-done {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+}
+.launch-mark rect {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: launch-bar 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.launch-mark rect:nth-child(2) { animation-delay: 0.04s; }
+.launch-mark rect:nth-child(3) { animation-delay: 0.08s; }
+.launch-mark rect:nth-child(4) { animation-delay: 0.12s; }
+.launch-mark rect:nth-child(5) { animation-delay: 0.16s; }
+.launch-mark rect:nth-child(6) { animation-delay: 0.2s; }
+.launch-mark rect:nth-child(7) { animation-delay: 0.24s; }
+.launch-mark rect:nth-child(8) { animation-delay: 0.28s; }
+.launch-mark rect:nth-child(9) { animation-delay: 0.32s; }
+@keyframes launch-bar {
+  from { transform: scaleY(0.08); }
+}
+@keyframes launch-out {
+  to { opacity: 0; visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .launch-mark rect { animation: none; }
+}
+
+/* Wrapped Labor ab Desktop-Breite: Karte im Vollbild, die Seite scrollt nicht */
+html.lab-fullscreen {
+  overflow: hidden;
+  --lab-bottom: 0px;
+}
+html.lab-fullscreen body {
+  overflow: hidden;
+  padding-bottom: 0;
+}
+/* Ton-Knopf im Labor: fährt mit der linken Seitenleiste. Steht er in einer Zeile
+   mit dem Kartenschlüssel, erscheint der Songname über ihm statt über dem Schlüssel */
+html.lab-fullscreen .sound-dock {
+  /* mittig auf einer Linie mit dem 44 px hohen Schlüssel */
+  bottom: calc(1rem + 2px + var(--lab-bottom));
+  transform: translateX(var(--dock-shift, 0px));
+  transition: transform 400ms var(--ease-drawer);
+}
+html.lab-fullscreen[data-lab-dock="row"] .sound-dock {
+  flex-direction: column-reverse;
+  align-items: flex-start;
+}
+/* Leiste am Ton-Knopf: Sie wächst aus dem Knopf heraus und zieht sich dorthin zurück.
+   Das Glas selbst blendet nicht, nur sein Ausschnitt ändert sich: Safari schaltet einen
+   Weichzeichner, dessen Deckkraft sich ändert, hart um. Zu geht es schneller als auf */
+.sound-label {
+  clip-path: inset(-2rem 100% -2rem 0 round 999px);
+  transform: translateX(-0.375rem);
+  transition:
+    clip-path 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+}
+.sound-label > * {
+  opacity: 0;
+  transition: opacity 140ms var(--ease-out);
+}
+.sound-label[data-show] {
+  clip-path: inset(-2rem -2rem -2rem -2rem round 999px);
+  transform: none;
+  transition-duration: 280ms;
+}
+.sound-label[data-show] > * {
+  opacity: 1;
+  transition: opacity 220ms var(--ease-out) 60ms;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sound-dock:hover .sound-label,
+  .sound-dock:focus-within .sound-label {
+    clip-path: inset(-2rem -2rem -2rem -2rem round 999px);
+    transform: none;
+    transition-duration: 280ms;
+  }
+  .sound-dock:hover .sound-label > *,
+  .sound-dock:focus-within .sound-label > * {
+    opacity: 1;
+    transition: opacity 220ms var(--ease-out) 60ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sound-label,
+  .sound-label[data-show],
+  .sound-dock:hover .sound-label,
+  .sound-dock:focus-within .sound-label {
+    /* Ohne Bewegung: Die Leiste steht sofort da, nur ihr Text blendet */
+    transform: none;
+    transition: none;
+  }
+}
+/* Offener Player unten: Die Seite endet über ihm statt dahinter */
+html:has(.player-dock) {
+  --player-space: 5.5rem;
+}
+/* Offener Player unten: schwebende Panels machen ihm Platz */
+html.lab-fullscreen:has(.player-dock) {
+  --lab-bottom: 5.25rem;
+}
+
+/* Labor: Bewegung. Kurven nach Emil Kowalski: kräftiges ease-out für UI,
+   ease-in-out für Bewegung auf dem Bildschirm, die iOS-Kurve für Seitenleisten */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+@keyframes lab-fade {
+  from { opacity: 0; transform: translateY(4px); }
+}
+@keyframes lab-scale-in {
+  from { opacity: 0; transform: scale(0.96); }
+}
+@keyframes lab-dim {
+  from { opacity: 0; }
+}
+/* Panel-Inhalt beim Wechsel: kurz, damit häufiges Klicken nicht träge wirkt */
+.lab-fade { animation: lab-fade 200ms var(--ease-out) both; }
+/* Dialog: mittig, aus 96 % */
+.lab-modal { animation: lab-scale-in 250ms var(--ease-out) both; }
+.lab-modal[data-closing="true"] { animation: lab-scale-out 200ms var(--ease-out) forwards; }
+.lab-dim { animation: lab-dim 250ms var(--ease-out) both; }
+.lab-dim[data-closing="true"] { animation: lab-dim-out 200ms var(--ease-out) forwards; }
+@keyframes lab-scale-out {
+  to { opacity: 0; transform: scale(0.96); }
+}
+@keyframes lab-dim-out {
+  to { opacity: 0; }
+}
+/* Zeitreise-Leiste wächst aus dem Knopf unten heraus */
+.lab-rise { transform-origin: bottom center; animation: lab-scale-in 200ms var(--ease-out) both; }
+/* Aufklappen ohne feste Höhe: die Zeile wächst von 0fr auf 1fr */
+.lab-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 200ms var(--ease-out);
+}
+.lab-collapse[data-open="true"] { grid-template-rows: 1fr; }
+.lab-collapse > * { min-height: 0; overflow: hidden; }
+/* Seitenleiste und alles, was mit ihr wandert */
+.lab-drawer { transition: transform 400ms var(--ease-drawer); }
+.lab-instant, .lab-instant * { transition: none !important; animation: none !important; }
+/* Zeitreise: das Jahr rollt in Reiserichtung, wie ein Filmtitel */
+@keyframes lab-year-in { from { transform: translateY(calc(var(--dir) * 70%)); opacity: 0; } }
+@keyframes lab-year-out { to { transform: translateY(calc(var(--dir) * -70%)); opacity: 0; } }
+.lab-year-in { animation: lab-year-in 600ms var(--ease-out) both; }
+.lab-year-out { animation: lab-year-out 450ms var(--ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-fade, .lab-modal, .lab-rise, .lab-year-in { animation-name: lab-dim; }
+  .lab-year-out { animation-name: lab-dim-out; }
+}
+
+/* Musik im Hintergrund: drei Balken wie im Logo. Sie tanzen nur, solange etwas läuft */
+.sound-bars { display: flex; align-items: flex-end; gap: 2px; height: 14px; }
+.sound-bars > span { width: 3px; height: 100%; border-radius: 2px; background: #7B61FF; transform-origin: bottom; transform: scaleY(0.35); transition: transform 300ms var(--ease-out), background-color 200ms ease; }
+.sound-bars > span:nth-child(2) { transform: scaleY(0.6); }
+.sound-bars.is-muted > span { background: rgba(255, 255, 255, 0.35); transform: scaleY(0.2); }
+.sound-bars.is-playing > span { animation: sound-bar 900ms ease-in-out infinite alternate; }
+.sound-bars.is-playing > span:nth-child(2) { animation-duration: 700ms; animation-delay: -300ms; }
+.sound-bars.is-playing > span:nth-child(3) { animation-duration: 1100ms; animation-delay: -500ms; }
+@keyframes sound-bar { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .sound-bars.is-playing > span { animation: none; transform: scaleY(0.8); }
+}
+
+/* Playlist-Baukasten: Plan und Songs blenden gestaffelt ein, einmal pro Ergebnis */
+@keyframes mix-in { from { opacity: 0; transform: translateY(6px); } }
+.mix-in { animation: mix-in 320ms var(--ease-out) both; }
+@media (prefers-reduced-motion: reduce) {
+  .mix-in { animation-name: fade-only; }
+}
+@keyframes fade-only { from { opacity: 0; } }

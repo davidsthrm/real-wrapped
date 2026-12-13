@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+public/duckdb/
+.env*
+!.env.example
+*.log
+.DS_Store
+# Spotify exports never belong in this repo
+my_spotify_data*/
+Spotify Extended Streaming History*/
+Streaming_History_*.json
+*.zip
+*.tsbuildinfo
+# written by `next dev` (Next.js agent hints), not project rules
+AGENTS.md
